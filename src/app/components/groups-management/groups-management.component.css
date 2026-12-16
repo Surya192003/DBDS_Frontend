@@ -1,5 +1,6 @@
 :host {
   display: block;
+<<<<<<< HEAD
   width: 100%;
   box-sizing: border-box;
 }
@@ -52,6 +53,33 @@
   height: 100%;
   gap: var(--space-3, 12px);
   min-width: 0;
+=======
+  min-height: 100vh;
+  background: var(--color-surface);
+  font-family: var(--font-family-primary);
+  color: var(--color-text);
+  padding: 2rem 1.5rem;
+}
+
+/* Page title & divider */
+.page-title {
+  font-weight: 900;
+  font-size: 1.8rem;
+  margin: 0;
+}
+.divider {
+  border-color: rgba(0, 0, 0, 0.08);
+  margin: 0.75rem 0 1rem;
+}
+
+/* Group cards – layout & hover only */
+.group-card {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 1.5rem);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+>>>>>>> origin/main
 }
 
 .group-card-header {
@@ -61,7 +89,6 @@
   gap: var(--space-3, 12px);
   min-width: 0;
 }
-
 .group-name {
   font-size: var(--fs-lg, 1.125rem);
   font-weight: var(--fw-black, 800);
@@ -82,11 +109,60 @@
   font-size: var(--fs-sm, 0.875rem);
   flex: 1;
   margin: 0;
+<<<<<<< HEAD
   overflow-wrap: anywhere;
 }
 
 .group-card-footer {
   display: flex;
+=======
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Custom badge variants (use global .badge-sharp as base) */
+.badge-sharp.badge-active {
+  background: #d1fae5;
+  color: #065f46;
+}
+.badge-sharp.badge-inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Alert / info boxes (custom, not in global) */
+.alert-box {
+  border-radius: var(--radius-card);
+  padding: 0.8rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f0f9ff;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  font-size: 0.85rem;
+  color: var(--color-text-soft);
+}
+.alert-box.info {
+  border-left: 4px solid var(--color-primary);
+}
+.alert-box.warning {
+  background: #fff7ed;
+  border-left: 4px solid var(--color-accent);
+}
+
+/* Student selection list */
+.list-group-custom {
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: var(--radius-card);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fafafa;
+}
+.list-item {
+  display: flex;
+  align-items: center;
+>>>>>>> origin/main
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
@@ -96,6 +172,7 @@
   border-top: 1px solid var(--color-border);
 }
 
+<<<<<<< HEAD
 /* Group details modal */
 .details-grid {
   display: flex;
@@ -142,6 +219,9 @@
   min-width: 0;
 }
 
+=======
+/* Avatar (student initials) – uses global .avatar-sm? Not in global, so define locally */
+>>>>>>> origin/main
 .avatar-sm {
   width: 32px;
   height: 32px;
@@ -149,6 +229,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+<<<<<<< HEAD
   font-weight: var(--fw-black, 800);
   background: var(--gradient-primary);
   color: var(--color-text-inverse);
@@ -204,5 +285,31 @@
 
   .details-count {
     text-align: left;
+=======
+  font-weight: 900;
+  background: var(--color-primary);
+  color: white;
+  margin-right: 0.5rem;
+}
+.user-avatar-cell {
+  display: flex;
+  align-items: center;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767px) {
+  :host {
+    padding: 1rem;
+  }
+  .glass-panel {
+    padding: 1.2rem;
+  }
+  .group-card {
+    height: auto;
+    margin-bottom: 1rem;
+  }
+  .list-group-custom {
+    max-height: 250px;
+>>>>>>> origin/main
   }
 }

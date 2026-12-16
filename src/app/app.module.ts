@@ -12,7 +12,7 @@ import {
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { AppComponent } from './app.component';
-import { LoginComponent } from './components/login/login.component';
+import { LoginComponent } from './components/Helpers/login/login.component';
 import { RegisterComponent } from './components/register/register.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard.component';
@@ -22,14 +22,6 @@ import { GroupsManagementComponent } from './components/groups-management/groups
 import { ProfileComponent } from './components/profile/profile.component';
 import { ForgorPasswordComponent } from './components/forgor-password/forgor-password.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
-
-import { AuthInterceptor } from './interceptors/auth.interceptor';
-import { environment } from '../environments/environment';
-import { mockBackendInterceptor } from './core/mock/mock-backend.interceptor';
-
-// NEW: shared UI kit + layouts
-import { SharedModule } from './shared/shared.module';
-
 @NgModule({
   declarations: [
     AppComponent,
@@ -43,6 +35,7 @@ import { SharedModule } from './shared/shared.module';
     ProfileComponent,
     ForgorPasswordComponent,
     ResetPasswordComponent,
+    
   ],
   imports: [
     BrowserModule,
@@ -58,11 +51,7 @@ import { SharedModule } from './shared/shared.module';
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,
       multi: true
-    },
-    provideHttpClient(
-      withInterceptorsFromDi(),
-      withInterceptors(environment.useMock ? [mockBackendInterceptor] : [])
-    )
+    }
   ],
   bootstrap: [AppComponent]
 })

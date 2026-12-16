@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .auth-form { margin-top: var(--space-2); }
 .form-actions { margin-top: var(--space-6); }
 
@@ -6,6 +7,104 @@
 /* Terms section */
 .terms-section { margin-bottom: var(--space-6); }
 
+=======
+/* ===== register.component.css ===== */
+:host {
+  display: block;
+  font-family: var(--font-family-primary);
+}
+
+.auth-container {
+  min-height: 100vh;
+  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* Auth card – uses global .sharp-card? not present, so define */
+.auth-card {
+  width: 100%;
+  max-width: 560px;
+  border-radius: var(--radius-card);
+  padding: 40px 32px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-lg);
+  border: var(--border-light);
+  color: var(--color-text);
+}
+
+/* Header – unique gradient title */
+.auth-header {
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.title-text {
+  font-weight: 900;
+  font-size: 1.75rem;
+  margin: 0 0 6px;
+  background: var(--gradient-1);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  letter-spacing: -0.02em;
+}
+.tagline {
+  font-size: 0.8rem;
+  color: var(--color-text-soft);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Messages – not in global */
+.msg-box.error,
+.msg-box.success {
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.msg-box.error {
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+.msg-box.success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+/* Form fields – only the label font/padding specifics */
+.field {
+  margin-bottom: 20px;
+}
+.field label {
+  font-weight: 700;
+  font-size: 0.75rem;
+  margin-bottom: 6px;
+  color: var(--color-text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Terms box (register‑specific) ---------- */
+.terms-section {
+  margin: 28px 0 20px;
+}
+.section-label {
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-soft);
+  margin-bottom: 12px;
+}
+>>>>>>> origin/main
 .terms-box {
   background: var(--color-surface-alt);
   border: var(--border-light);
@@ -16,8 +115,8 @@
   overflow-y: auto;
   font-size: var(--fs-sm);
 }
-
 .terms-box h6 {
+<<<<<<< HEAD
   font-size: var(--fs-xs);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-wide);
@@ -32,6 +131,15 @@
   line-height: var(--line-height);
 }
 .terms-box p:last-child { margin-bottom: 0; }
+=======
+  font-weight: 800;
+  font-size: 0.8rem;
+  margin: 12px 0 4px;
+  color: var(--color-text);
+}
+.terms-box h6:first-child { margin-top: 0; }
+.terms-box p { margin: 0 0 8px; }
+>>>>>>> origin/main
 
 .checkbox-container {
   display: flex;
@@ -44,10 +152,39 @@
   letter-spacing: var(--letter-spacing-wide);
   color: var(--color-text-muted);
 }
-
 .checkbox-container input[type="checkbox"] {
   width: 20px;
   height: 20px;
   accent-color: var(--color-primary);
+<<<<<<< HEAD
   cursor: pointer;
+=======
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* Link – used only in auth pages */
+.link-text {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-bottom: 2px solid rgba(253,101,133,0.3);
+  padding-bottom: 2px;
+  transition: 0.2s;
+}
+.link-text:hover {
+  border-bottom-color: var(--color-primary);
+}
+
+/* Responsive */
+@media (max-width: 560px) {
+  .auth-card {
+    padding: 28px 20px;
+  }
+  .title-text {
+    font-size: 1.4rem;
+  }
+>>>>>>> origin/main
 }

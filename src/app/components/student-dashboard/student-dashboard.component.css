@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* Page layout only. All primitives come from the design system. */
 
 :host {
@@ -155,14 +156,168 @@
   color: var(--color-text-muted);
   font-size: var(--fs-sm);
 }
+=======
+/* ===== student-dashboard.component.css ===== */
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--color-surface);
+  padding: 2rem 1.5rem;
+}
+
+.dashboard-wrapper {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+/* ---------- Header ---------- */
+.dashboard-header {
+  margin-bottom: 2.5rem;
+}
+.dashboard-header .title-text {
+  font-weight: 900;
+  font-size: 2rem;
+  background: var(--gradient-1);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.tagline {
+  font-size: 0.85rem;
+  color: var(--color-text-soft);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.system-date {
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: 1rem;
+  background: rgba(253, 101, 133, 0.1);
+  padding: 0.3rem 1rem;
+  border-radius: 999px;
+}
+
+/* ---------- Section Labels ---------- */
+.section-label {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--color-text);
+  margin-bottom: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Summary Cards ---------- */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+.summary-card {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  border: var(--border-light);
+  text-align: center;
+  transition: transform 0.2s;
+}
+.summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+.summary-card label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-soft);
+  margin-bottom: 0.5rem;
+}
+.summary-card .value {
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.color-blue .value { color: var(--color-primary); }
+.color-green .value { color: #10b981; }
+.color-red .value { color: #f43f5e; }
+
+/* ---------- Sharp Card & Table ---------- */
+.sharp-card {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+  border: var(--border-light);
+  overflow-x: auto;
+}
+.sharp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.sharp-table th {
+  background: #f9f9f9;
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-soft);
+  padding: 0.8rem 1rem;
+  border-bottom: 2px solid #f0f0f0;
+  text-align: left;
+}
+.sharp-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #f5f5f5;
+  color: var(--color-text);
+  vertical-align: middle;
+}
+.sharp-table tbody tr:hover {
+  background: #fef8f6;
+}
+
+/* ---------- Status Pills ---------- */
+.status-pill {
+  display: inline-block;
+  padding: 0.25em 0.9em;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.pill-green { background: #d1fae5; color: #065f46; }
+.pill-red   { background: #fee2e2; color: #991b1b; }
+>>>>>>> origin/main
 
 /* Announcements */
 .announcement-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+<<<<<<< HEAD
   gap: var(--space-4, 1rem);
+=======
+  gap: 1.8rem;
+  margin-bottom: 2.5rem;
 }
-
+.announcement-card {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: var(--border-light);
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+.announcement-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+>>>>>>> origin/main
+}
 .announcement-media {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -180,7 +335,6 @@
   border: none;
   display: block;
 }
-
 .announcement-content {
   display: flex;
   flex-direction: column;
@@ -200,7 +354,6 @@
   line-height: var(--line-height, 1.5);
   margin-bottom: var(--space-3, 0.75rem);
 }
-
 .register-area {
   display: flex;
   align-items: center;
@@ -211,13 +364,35 @@
   border-top: 1px solid var(--color-border, rgba(148, 163, 184, 0.15));
 }
 
+<<<<<<< HEAD
 /* Posts */
 .posts-feed {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--space-4, 1rem);
+=======
+/* ---------- Posts Feed ---------- */
+.posts-feed {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.8rem;
+  margin-bottom: 2.5rem;
 }
-
+.post-card {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: var(--border-light);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.post-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+>>>>>>> origin/main
+}
 .video-container {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -232,12 +407,19 @@
   border: none;
   display: block;
 }
+<<<<<<< HEAD
 
 .post-title {
   font-size: var(--fs-md);
   font-weight: var(--fw-black);
   margin: var(--space-3, 0.75rem) 0 var(--space-1, 0.25rem);
   line-height: 1.35;
+=======
+.post-card h4 {
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 1rem 1rem 0.3rem;
+>>>>>>> origin/main
 }
 
 .post-desc {
@@ -254,7 +436,11 @@
   padding-top: var(--space-3, 0.75rem);
 }
 
+<<<<<<< HEAD
 /* Footer */
+=======
+/* ---------- Footer ---------- */
+>>>>>>> origin/main
 .footer-note {
   text-align: center;
   padding: var(--space-6, 1.5rem) var(--space-3, 0.75rem) var(--space-2, 0.5rem);
