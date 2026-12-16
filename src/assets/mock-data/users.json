@@ -1,0 +1,133 @@
+[
+  {
+    "id": 1,
+    "name": "Aoife Murphy",
+    "email": "admin@dbds.test",
+    "password": "password123",
+    "role": "ADMIN",
+    "is_active": true,
+    "phone": "+353 61 000 001",
+    "photo_url": null
+  },
+  {
+    "id": 2,
+    "name": "Liam Byrne",
+    "email": "instructor1@dbds.test",
+    "password": "password123",
+    "role": "INSTRUCTOR",
+    "is_active": true,
+    "phone": "+353 87 111 2222",
+    "photo_url": null,
+    "pay_per_class": 40,
+    "instructor_id": 2
+  },
+  {
+    "id": 3,
+    "name": "Sophie Walsh",
+    "email": "instructor2@dbds.test",
+    "password": "password123",
+    "role": "INSTRUCTOR",
+    "is_active": true,
+    "phone": null,
+    "photo_url": null,
+    "pay_per_class": 35,
+    "instructor_id": 3
+  },
+  {
+    "id": 4,
+    "name": "Old Instructor",
+    "email": "instructor.inactive@dbds.test",
+    "password": "password123",
+    "role": "INSTRUCTOR",
+    "is_active": false,
+    "phone": null,
+    "photo_url": null,
+    "pay_per_class": 30,
+    "instructor_id": 4
+  },
+  {
+    "id": 5,
+    "name": "Ciara Doyle",
+    "email": "student1@dbds.test",
+    "password": "password123",
+    "role": "STUDENT",
+    "is_active": true,
+    "phone": "+353 86 333 4444",
+    "photo_url": null,
+    "student": {
+      "id": 1
+    },
+    "student_data": {
+      "student_id": 1
+    },
+    "student_id": 1
+  },
+  {
+    "id": 6,
+    "name": "Dylan O'Connor",
+    "email": "student2@dbds.test",
+    "password": "password123",
+    "role": "STUDENT",
+    "is_active": true,
+    "phone": null,
+    "photo_url": null,
+    "student": {
+      "id": 2
+    },
+    "student_data": {
+      "student_id": 2
+    },
+    "student_id": 2
+  },
+  {
+    "id": 7,
+    "name": "Emma Fitzgerald-Hennessy-Van Der Berg",
+    "email": "student3@dbds.test",
+    "password": "password123",
+    "role": "STUDENT",
+    "is_active": true,
+    "phone": null,
+    "photo_url": null,
+    "student": {
+      "id": 3
+    },
+    "student_data": {
+      "student_id": 3
+    },
+    "student_id": 3
+  },
+  {
+    "id": 8,
+    "name": "Finn Kelly",
+    "email": "student.inactive@dbds.test",
+    "password": "password123",
+    "role": "STUDENT",
+    "is_active": false,
+    "phone": null,
+    "photo_url": null,
+    "student": {
+      "id": 4
+    },
+    "student_data": {
+      "student_id": 4
+    },
+    "student_id": 4
+  },
+  {
+    "id": 9,
+    "name": "Grace Nolan",
+    "email": "student.noclasses@dbds.test",
+    "password": "password123",
+    "role": "STUDENT",
+    "is_active": true,
+    "phone": null,
+    "photo_url": null,
+    "student": {
+      "id": 5
+    },
+    "student_data": {
+      "student_id": 5
+    },
+    "student_id": 5
+  }
+]

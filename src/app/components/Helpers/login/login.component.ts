@@ -8,10 +8,10 @@ import { AuthService } from 'src/app/services/auth.service';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  email: string = '';
-  password: string = '';
-  loading: boolean = false;
-  errorMessage: string = '';
+  email = '';
+  password = '';
+  loading = false;
+  errorMessage = '';
 
   constructor(private authService: AuthService, private router: Router) {}
 

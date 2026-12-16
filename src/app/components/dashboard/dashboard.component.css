@@ -1,3 +1,14 @@
+<<<<<<< HEAD
+/* =====================================================================
+   General Dashboard — page-specific styles
+   Tokens:        src/styles/tokens.css
+   Primitives:    src/styles/components.css
+   Shared shell:  src/styles/dashboard.css
+   This file only contains what's unique to THIS page.
+   ===================================================================== */
+
+/* ============================ SHELL ============================ */
+=======
 /* ===== Core UI Architecture Variables ===== */
 :host {
   display: block;
@@ -22,9 +33,42 @@
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12);
   --transition-smooth: cubic-bezier(0.16, 1, 0.3, 1);
 }
+>>>>>>> origin/main
 
 /* ===== Layout Structure ===== */
 .dashboard-wrapper {
+<<<<<<< HEAD
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+  width: 100%;
+  box-sizing: border-box;
+  /* Defensive — no child can force horizontal scroll */
+  overflow-x: hidden;
+}
+
+.dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  /* Every section is a full-width column item */
+  min-width: 0;
+}
+
+/* Every direct section can shrink below its content width */
+.dashboard-content > * {
+  min-width: 0;
+}
+
+.dashboard-card-section {
+  display: block;
+  width: 100%;
+}
+
+.dashboard-loading {
+  display: flex;
+  flex-direction: column;
+=======
   /* max-width: auto; */
   margin-top: 20px;
 }
@@ -49,25 +93,69 @@
 /* ===== Header / User Profile Ribbon ===== */
 .user-area {
   display: flex;
+>>>>>>> origin/main
   align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  gap: var(--space-3);
+}
+
+.dashboard-loading__text {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+/* ============================ PROFILE / USER AREA ============================ */
+
+.user-area-grid {
+  display: flex;
   justify-content: space-between;
+<<<<<<< HEAD
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  min-width: 0;
+=======
   flex-wrap: wrap;
   gap: 24px;
   padding: 24px 32px;
+>>>>>>> origin/main
 }
 
 .profile-summary {
   display: flex;
   align-items: center;
+<<<<<<< HEAD
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.profile-photo {
+  width: 72px;
+  height: 72px;
+=======
   gap: 20px;
 }
 
 .profile-photo {
   width: 64px;
   height: 64px;
+>>>>>>> origin/main
   border-radius: 50%;
   overflow: hidden;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+<<<<<<< HEAD
+  flex-shrink: 0;
+=======
   position: relative;
   background: linear-gradient(135deg, var(--color-primary), #ff6b6b);
   display: grid;
@@ -78,6 +166,7 @@
 
 .profile-photo:hover {
   transform: scale(1.04);
+>>>>>>> origin/main
 }
 
 .profile-photo img {
@@ -87,14 +176,85 @@
 }
 
 .profile-placeholder {
+<<<<<<< HEAD
+  font-size: 1.75rem;
+  font-weight: var(--fw-black);
+  color: var(--color-text-inverse);
+=======
   color: #fff;
   font-weight: 700;
   font-size: 1.5rem;
+>>>>>>> origin/main
 }
 
 .profile-info {
   display: flex;
   flex-direction: column;
+<<<<<<< HEAD
+  gap: var(--space-1);
+  min-width: 160px;
+}
+
+.info-line {
+  font-size: var(--fs-xs);
+}
+
+.profile-name {
+  font-size: var(--fs-lg);        /* Restored to original weight */
+  font-weight: var(--fw-black);
+  line-height: 1.2;
+}
+
+.portal-buttons {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* ============================ HERO ============================ */
+
+.hero-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-10) var(--space-8);
+  background: var(--gradient-soft);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  overflow: hidden;
+  position: relative;
+  min-width: 0;
+}
+
+.hero-content {
+  max-width: 600px;
+  min-width: 0;
+  flex: 1;
+}
+
+.eyebrow {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-text-muted);
+}
+
+.school-name {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
+  line-height: var(--line-height-tight);
+  margin: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+
+.hero-tagline {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-text-muted);
+=======
   gap: 4px;
 }
 
@@ -245,10 +405,21 @@
   letter-spacing: 0.08em;
   color: var(--color-text-muted);
   margin-bottom: 32px;
+>>>>>>> origin/main
 }
 
 .hero-buttons {
   display: flex;
+<<<<<<< HEAD
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.hero-greeting {
+  margin-top: var(--space-4);
+  font-size: var(--fs-md);
+=======
   gap: 16px;
 }
 
@@ -259,10 +430,94 @@
   border-radius: var(--radius-sm);
   color: #c9184a;
   font-size: 0.95rem;
+>>>>>>> origin/main
 }
 .hero-greeting strong { font-weight: 700; }
 
 .hero-visual {
+<<<<<<< HEAD
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero-visual {
+    display: block;
+    flex-shrink: 0;
+  }
+  .floating-dancer {
+    max-width: 240px;
+    height: auto;
+  }
+}
+
+/* ============================ SECTION HEADER ============================ */
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.category-filters {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.active-filter {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: transparent;
+}
+
+/* =====================================================================
+   ANNOUNCEMENTS GRID
+   Fixed card width — cards stay the same size regardless of count.
+   At 1280px container: 4 × 288px + 3 × 20px gap = 1212px.
+   At 1024px container: 3 × 320px + 2 × 20px gap = 1000px.
+   ===================================================================== */
+
+.announcement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 300px));
+  gap: var(--space-5);
+  justify-content: start;
+  width: 100%;
+}
+
+.announcement-grid > * {
+  min-width: 0;
+  max-width: 300px;
+  height: 100%;
+}
+
+/* Applied to <app-card class="announcement-card"> — this targets the app-card host */
+.announcement-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.announcement-media {
+  position: relative;              /* anchor for the absolutely positioned iframe */
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  margin-bottom: var(--space-3);
+  flex-shrink: 0;
+}
+
+.announcement-media img,
+.announcement-media iframe {
+  position: absolute;              /* CRITICAL — fixes the iframe blowout */
+  inset: 0;
+=======
   display: flex;
   justify-content: center;
 }
@@ -369,16 +624,62 @@
   position: absolute;
   top: 0;
   left: 0;
+>>>>>>> origin/main
   width: 100%;
   height: 100%;
   border: 0;
 }
 
+<<<<<<< HEAD
+.announcement-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.announcement-title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-black);
+  margin: 0;
+  line-height: 1.3;
+  /* Clamp to 2 lines — long titles won't stretch the card */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.announcement-desc {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.5;
+  /* Clamp to 3 lines — the single biggest space-saver */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.event-datetime {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  margin: 0;
+=======
 .card-body {
   padding: 24px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+>>>>>>> origin/main
 }
 
 .card-badges {
@@ -427,6 +728,80 @@
 .registered-status {
   display: flex;
   align-items: center;
+<<<<<<< HEAD
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+}
+
+/* =====================================================================
+   COMMUNITY VIDEOS GRID
+   Same fixed-width strategy as announcements.
+   ===================================================================== */
+
+.posts-feed {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 300px));
+  gap: var(--space-5);
+  justify-content: start;
+  width: 100%;
+}
+
+.posts-feed > * {
+  min-width: 0;
+  max-width: 300px;
+  height: 100%;
+}
+
+.post-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.video-container {
+  position: relative;              /* anchor for the iframe */
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #000;
+  margin-bottom: var(--space-3);
+  flex-shrink: 0;
+}
+
+.video-container iframe {
+  position: absolute;              /* CRITICAL */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.post-title {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-black);
+  margin: 0 0 var(--space-1);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.post-desc {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  flex: 1;
+=======
   justify-content: center;
   gap: 6px;
   width: 100%;
@@ -436,6 +811,7 @@
   font-weight: 700;
   font-size: 0.9rem;
   border-radius: var(--radius-md);
+>>>>>>> origin/main
 }
 
 .login-prompt-link {
@@ -451,6 +827,57 @@
 .post-meta {
   display: flex;
   justify-content: space-between;
+<<<<<<< HEAD
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* ============================ FOOTER ============================ */
+
+.footer-contact {
+  text-align: center;
+  padding: var(--space-8) 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--space-6);
+}
+
+/* ============================ MODALS ============================ */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(36, 49, 47, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  padding: var(--space-4);
+}
+
+.sharp-modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header-sharp,
+.modal-footer-sharp {
+=======
   align-items: center;
   border-top: 1px solid var(--color-border);
   padding-top: 14px;
@@ -494,9 +921,137 @@
 }
 
 .modal-header {
+>>>>>>> origin/main
+  display: flex;
+  justify-content: space-between;
+<<<<<<< HEAD
+  align-items: center;
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-3);
+}
+
+.modal-footer-sharp {
+  border-bottom: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.modal-header-sharp h3 {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-black);
+  margin: 0;
+}
+
+.modal-body-sharp {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+
+.password-toggle-btn {
+  margin-top: var(--space-2);
+  align-self: flex-start;
+}
+
+/* ============================ PHOTO UPLOAD ============================ */
+
+.photo-upload-section {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.current-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.current-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-placeholder {
+  font-size: 1.5rem;
+  font-weight: var(--fw-black);
+  color: var(--color-text-inverse);
+}
+
+.photo-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.upload-message {
+  color: var(--color-success);
+  font-size: var(--fs-sm);
+  width: 100%;
+}
+
+/* ============================ RESPONSIVE ============================ */
+
+@media (max-width: 768px) {
+  .dashboard-wrapper {
+    padding: var(--space-4) var(--space-4);
+  }
+
+  .hero-section {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .school-name {
+    font-size: var(--fs-xl);
+  }
+
+  /* On mobile, cards fill the row — 1 per row */
+  .announcement-grid,
+  .posts-feed {
+    grid-template-columns: 1fr;
+  }
+
+  .announcement-grid > *,
+  .posts-feed > * {
+    max-width: none;
+  }
+
+  .sharp-modal {
+    max-width: 100%;
+  }
+
+  .modal-header-sharp,
+  .modal-footer-sharp,
+  .modal-body-sharp {
+    padding: var(--space-4);
+  }
+
+  .user-area-grid {
+    align-items: flex-start;
+  }
+
+  .portal-buttons {
+    width: 100%;
+  }
+=======
   padding: 24px 32px;
   border-bottom: 1px solid var(--color-border);
 }
@@ -661,4 +1216,5 @@
   .form-grid-2 { grid-template-columns: 1fr; gap: 20px; }
   .modal-window { max-height: 100vh; border-radius: 0; }
   .modal-overlay { padding: 0; }
+>>>>>>> origin/main
 }

@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "title": "Christmas Showcase",
+    "description": "Annual showcase, free entry.",
+    "category": "EVENTS",
+    "media_type": "IMAGE",
+    "media_url": "__ORIGIN__/assets/images/DBDS.png",
+    "registration_enabled": true,
+    "registration_type": "FREE",
+    "price": null,
+    "created_by": 1,
+    "created_at": "2026-12-01T10:00:00.000Z",
+    "event_date": "2026-12-20",
+    "event_start_time": "18:00:00",
+    "status": "PUBLISHED"
+  },
+  {
+    "id": 2,
+    "title": "Partner Work Masterclass",
+    "description": "Two-hour paid workshop with a guest teacher.",
+    "category": "WORKSHOPS",
+    "media_type": "VIDEO",
+    "media_url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "registration_enabled": true,
+    "registration_type": "PAID",
+    "price": 25,
+    "created_by": 1,
+    "created_at": "2026-12-03T10:00:00.000Z",
+    "status": "PUBLISHED"
+  },
+  {
+    "id": 3,
+    "title": "Spring Performance (registration closed)",
+    "description": "Performance night, no sign-up required.",
+    "category": "PERFORMANCES",
+    "media_type": "IMAGE",
+    "media_url": "__ORIGIN__/assets/images/DBDS1.png",
+    "registration_enabled": false,
+    "created_by": 1,
+    "created_at": "2026-12-04T10:00:00.000Z",
+    "status": "PUBLISHED"
+  },
+  {
+    "id": 4,
+    "title": "New Year Social",
+    "description": "Paid social night, you are already registered (payment pending).",
+    "category": "EVENTS",
+    "media_type": "IMAGE",
+    "media_url": "__ORIGIN__/assets/images/DBDS.png",
+    "registration_enabled": true,
+    "registration_type": "PAID",
+    "price": 15,
+    "created_by": 1,
+    "created_at": "2026-12-06T10:00:00.000Z",
+    "event_date": "2026-12-20",
+    "event_start_time": "18:00:00",
+    "status": "DRAFT"
+  },
+  {
+    "id": 5,
+    "title": "Stretching Workshop",
+    "description": "Minimal announcement: no registration fields (edge case).",
+    "category": "WORKSHOPS",
+    "media_type": "IMAGE",
+    "media_url": "__ORIGIN__/assets/images/DBDS1.png",
+    "registration_enabled": false,
+    "created_by": 2,
+    "created_at": "2026-12-07T10:00:00.000Z",
+    "status": "HIDDEN"
+  }
+]

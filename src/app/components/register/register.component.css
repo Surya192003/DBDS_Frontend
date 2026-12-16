@@ -1,3 +1,13 @@
+<<<<<<< HEAD
+.auth-form { margin-top: var(--space-2); }
+.form-actions { margin-top: var(--space-6); }
+
+:host ::ng-deep app-form-field .sharp-input { width: 100%; }
+
+/* Terms section */
+.terms-section { margin-bottom: var(--space-6); }
+
+=======
 /* ===== register.component.css ===== */
 :host {
   display: block;
@@ -94,16 +104,34 @@
   color: var(--color-text-soft);
   margin-bottom: 12px;
 }
+>>>>>>> origin/main
 .terms-box {
-  background: #fafafa;
-  border: 1px solid #f0f0f0;
-  border-radius: 18px;
-  padding: 20px;
-  font-size: 0.85rem;
-  color: var(--color-text-soft);
-  line-height: 1.6;
+  background: var(--color-surface-alt);
+  border: var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  margin: var(--space-3) 0 var(--space-4);
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: var(--fs-sm);
 }
 .terms-box h6 {
+<<<<<<< HEAD
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-text-muted);
+  margin: var(--space-3) 0 var(--space-1);
+}
+.terms-box h6:first-child { margin-top: 0; }
+
+.terms-box p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text);
+  line-height: var(--line-height);
+}
+.terms-box p:last-child { margin-bottom: 0; }
+=======
   font-weight: 800;
   font-size: 0.8rem;
   margin: 12px 0 4px;
@@ -111,22 +139,26 @@
 }
 .terms-box h6:first-child { margin-top: 0; }
 .terms-box p { margin: 0 0 8px; }
+>>>>>>> origin/main
 
 .checkbox-container {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 16px;
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: var(--color-text);
+  align-items: center;
+  gap: var(--space-3);
   cursor: pointer;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-text-muted);
 }
 .checkbox-container input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
+  width: 20px;
+  height: 20px;
   accent-color: var(--color-primary);
+<<<<<<< HEAD
+  cursor: pointer;
+=======
   border-radius: 4px;
   flex-shrink: 0;
 }
@@ -154,4 +186,5 @@
   .title-text {
     font-size: 1.4rem;
   }
+>>>>>>> origin/main
 }

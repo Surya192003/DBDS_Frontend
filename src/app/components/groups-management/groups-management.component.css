@@ -1,6 +1,59 @@
-/* ===== groups-management.component.css ===== */
 :host {
   display: block;
+<<<<<<< HEAD
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ensure dashboard-wrapper always has outer margins, padding, and centering */
+:host ::ng-deep .dashboard-wrapper,
+.dashboard-wrapper {
+  width: 100%;
+  max-width: var(--container-max, 1320px);
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: var(--space-6, 24px) var(--space-6, 24px) !important;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  :host ::ng-deep .dashboard-wrapper,
+  .dashboard-wrapper {
+    padding: var(--space-4, 16px) var(--space-4, 16px) !important;
+  }
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.text-truncate-wrap {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.group-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-5, 20px);
+  width: 100%;
+  min-width: 0;
+  margin-top: var(--space-4, 16px);
+}
+
+.group-cards-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.group-card-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--space-3, 12px);
+  min-width: 0;
+=======
   min-height: 100vh;
   background: var(--color-surface);
   font-family: var(--font-family-primary);
@@ -26,15 +79,43 @@
   flex-direction: column;
   height: calc(100% - 1.5rem);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+>>>>>>> origin/main
 }
-.group-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-md);
+
+.group-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3, 12px);
+  min-width: 0;
 }
 .group-name {
-  font-weight: 900;
-  font-size: 1.25rem;
+  font-size: var(--fs-lg, 1.125rem);
+  font-weight: var(--fw-black, 800);
+  margin: 0 0 var(--space-1, 4px);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2, 8px);
+}
+
+.group-name .bi {
+  color: var(--color-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.group-description {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm, 0.875rem);
+  flex: 1;
   margin: 0;
+<<<<<<< HEAD
+  overflow-wrap: anywhere;
+}
+
+.group-card-footer {
+  display: flex;
+=======
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -81,23 +162,66 @@
 .list-item {
   display: flex;
   align-items: center;
+>>>>>>> origin/main
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-  color: var(--color-text);
-  text-decoration: none;
-  transition: background 0.2s;
-  cursor: pointer;
-}
-.list-item:hover:not(.disabled-item) {
-  background: #fff5f5;
-}
-.disabled-item {
-  opacity: 0.5;
-  pointer-events: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+  margin-top: auto;
+  padding-top: var(--space-2, 8px);
+  border-top: 1px solid var(--color-border);
 }
 
+<<<<<<< HEAD
+/* Group details modal */
+.details-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-5, 20px);
+  min-width: 0;
+}
+
+.details-meta {
+  display: flex;
+  gap: var(--space-4, 16px);
+  color: var(--color-text-muted);
+  flex-wrap: wrap;
+  margin-top: var(--space-3, 12px);
+}
+
+.details-count {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.details-count .display-4 {
+  font-size: 2.5rem;
+  font-weight: var(--fw-black, 800);
+  color: var(--color-primary);
+  line-height: 1;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  margin-bottom: var(--space-4, 16px);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.user-avatar-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  min-width: 0;
+}
+
+=======
 /* Avatar (student initials) – uses global .avatar-sm? Not in global, so define locally */
+>>>>>>> origin/main
 .avatar-sm {
   width: 32px;
   height: 32px;
@@ -105,6 +229,63 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+<<<<<<< HEAD
+  font-weight: var(--fw-black, 800);
+  background: var(--gradient-primary);
+  color: var(--color-text-inverse);
+  flex-shrink: 0;
+}
+
+/* Add Student list */
+.list-group-custom {
+  display: flex;
+  flex-direction: column;
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: var(--radius-md, 8px);
+  border: var(--border-light, 1px solid var(--color-border));
+  background: var(--color-surface-alt);
+}
+
+.list-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 12px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background var(--transition-fast, 0.15s ease);
+  cursor: pointer;
+}
+
+.list-item:hover:not(:disabled):not(.disabled-item) {
+  background: var(--color-surface);
+}
+
+.list-item:last-child {
+  border-bottom: none;
+}
+
+.disabled-item,
+.list-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .details-grid {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .details-count {
+    text-align: left;
+=======
   font-weight: 900;
   background: var(--color-primary);
   color: white;
@@ -129,5 +310,6 @@
   }
   .list-group-custom {
     max-height: 250px;
+>>>>>>> origin/main
   }
 }

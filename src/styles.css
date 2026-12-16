@@ -1,35 +1,46 @@
-/* ===== GLOBAL MODERN THEME – Clean Crimson & Off‑Black ===== */
+/* ===== GLOBAL LIGHT THEME ===== */
 :root {
-  /* Primary brand – Rich Energetic Crimson */
-  --color-primary: #e0245e;
-  --color-primary-hover: #b81446;
-  --color-text-main: #1a1d20;
-  --color-text-muted: #6c757d;
-  --color-border: #e9ecef;
-  --color-card-bg: #ffffff;
-  --color-surface: #f8f9fa;
+  /* –– Soft Palette –– */
+  --color-primary: #FD6585;          /* warm coral pink */
+  --color-secondary: #FFD3A5;        /* peach */
+  --color-accent: #f7e8ad;           /* soft yellow */
+  --color-tertiary: #8EC5FC;         /* light blue */
+  --color-surface: hsl(50, 12%, 98%); /* warm white */
+  --color-text: #2c2c2c;
+  --color-text-soft: #5a5a5a;
+  --color-white: #ffffff;
 
-  /* System Tokens */
-  --radius-card: 20px;
-  --radius-button: 12px;
+
+  --gradient-1: radial-gradient(circle at 20% 80%, #b3f0e8, #0abde3);
+  --gradient-2: radial-gradient(circle at 20% 30%, #ffe6b0, #ff8c5a);
+  --gradient-3: radial-gradient(circle at 20% 80%, #74EBD5, #f7e8ad);
+  --gradient-4: radial-gradient(circle at 30% 70%, #dbb0ff, #9b59b6);
+
+  
+
+  /* –– Typography –– */
+  --font-family-primary: 'Nunito', sans-serif;
+  --font-size-base: 16px;
+  --line-height: 1.5;
+
+  /* –– Spacing & Radius –– */
+  --radius-card: 24px;
+  --radius-button: 14px;
   --radius-full: 999px;
   --gap-section: 40px;
 
-  /* Shadows – subtle & modern */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12);
-  --shadow-glow: 0 0 0 3px rgba(224, 36, 94, 0.15);
+  /* –– Shadows –– */
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-md: 0 12px 30px rgba(0,0,0,0.06);
+  --shadow-lg: 0 20px 50px rgba(0,0,0,0.08);
+  --shadow-glow: 0 0 30px rgba(253, 101, 133, 0.15);
 
-  /* Typography */
-  --font-family-primary: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-  --font-size-base: 16px;
-  --line-height: 1.5;
+  /* –– Borders –– */
+  --border-light: 1px solid rgba(0,0,0,0.06);
 }
 
-*,
-*::before,
-*::after {
+/* Reset & Base */
+* {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -39,570 +50,160 @@ body {
   background-color: var(--color-surface);
   font-family: var(--font-family-primary);
   font-size: var(--font-size-base);
-  color: var(--color-text-main);
+  color: var(--color-text);
   line-height: var(--line-height);
   -webkit-font-smoothing: antialiased;
 }
-
-/* ---------- Panels & Cards – Clean & Airy ---------- */
-.glass-panel,
-.sharp-card {
-  background: var(--color-card-bg);
+/* Optional utility classes */
+/* Glassmorphism Refined */
+.glass-panel {
+  background: var(--gradient-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+}
+.glass-card {
+  background: var(--color-white);
   border-radius: var(--radius-card);
-  padding: 32px;
-  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  border: var(--border-light);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-sharp,
+.btn-sharp-large,
+.btn-sharp-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--radius-button);
+  padding: 12px 24px;
+  font-family: var(--font-family-primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: var(--gradient-1);
+  color: white;
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.glass-panel:hover,
-.sharp-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-/* ---------- Buttons – Solid & Crisp ---------- */
-.btn-sharp,
-.btn-sharp-large,
-.btn-sharp-small,
-.btn-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: none;
-  border-radius: var(--radius-button);
-  font-family: var(--font-family-primary);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  background-color: var(--color-primary);
-  color: white;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.2s ease;
-}
-
 .btn-sharp:hover,
 .btn-sharp-large:hover,
-.btn-sharp-small:hover,
-.btn-action:hover {
-  background-color: var(--color-primary-hover);
+.btn-sharp-small:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
 
-.btn-sharp:active,
-.btn-sharp-large:active,
-.btn-sharp-small:active {
-  transform: translateY(0);
+.btn-sharp:active {
+  transform: translateY(0px) scale(0.98);
 }
 
-.btn-sharp,
-.btn-sharp-large {
-  padding: 12px 24px;
-  font-size: 0.9rem;
-}
 .btn-sharp-large {
   padding: 16px 32px;
   font-size: 1rem;
 }
+
 .btn-sharp-small {
   padding: 8px 16px;
   font-size: 0.8rem;
 }
 
-/* Outline variant */
-.btn-sharp.outline,
-.btn-action.outline {
+.btn-sharp.outline {
   background: transparent;
   border: 2px solid var(--color-primary);
   color: var(--color-primary);
 }
-.btn-sharp.outline:hover,
-.btn-action.outline:hover {
-  background: var(--color-primary);
+
+.btn-sharp.outline:hover {
+  background: var(--gradient-1);
   color: white;
 }
 
-/* Danger text variant */
-.btn-action.danger-text {
-  background: transparent;
-  color: #dc3545;
-  box-shadow: none;
-}
-.btn-action.danger-text:hover {
-  background-color: #fff5f5;
-  transform: none;
-}
-
-/* ---------- Badges – Minimal & Readable ---------- */
-.badge-sharp,
-.role-badge,
-.category-badge,
-.registered-badge,
-.price-badge {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: var(--color-border);
-  color: var(--color-text-main);
-}
-.role-badge {
-  background: #f1f3f5;
-  color: #495057;
-}
-.category-badge {
-  background: #e8f0fe;
-  color: #1a73e8;
-}
-.registered-badge {
-  background: #d1fae5;
-  color: #065f46;
-}
-.price-badge {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-/* ---------- Modal – Polished ---------- */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(26, 29, 32, 0.5);
-  backdrop-filter: blur(6px);
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  z-index: 2000;
-}
-.sharp-modal {
-  width: min(95%, 620px);
-  max-height: 85vh;
-  overflow-y: auto;
-  background: var(--color-card-bg);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-lg);
-  border: 1px solid var(--color-border);
-}
-.modal-header-sharp {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 24px 28px;
-  border-bottom: 1px solid var(--color-border);
-}
-.modal-header-sharp h3 {
-  margin: 0;
-  font-weight: 800;
-  font-size: 1.2rem;
-}
-.modal-close {
-  background: none;
-  border: none;
-  font-size: 1.8rem;
-  cursor: pointer;
-  color: var(--color-text-muted);
-}
-.modal-body-sharp {
-  padding: 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-.modal-footer-sharp {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 20px 28px;
-  border-top: 1px solid var(--color-border);
-  background: #fafafa;
-}
-
-/* ---------- Forms – Clean ---------- */
-.form-row-sharp {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.form-row-sharp label {
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-text-muted);
-}
-.sharp-input {
-  margin: 5px;
-  width: 100%;
-  padding: 12px 16px;
-  border: 2px solid var(--color-border);
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  background: white;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.sharp-input:focus {
-  border-color: var(--color-primary);
-  outline: none;
-  box-shadow: var(--shadow-glow);
-}
-
-/* ---------- Hero Section (from your design) ---------- */
-.hero-section {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  padding: 64px 32px;
-}
-.school-name {
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  margin-bottom: 16px;
-}
-.hero-tagline {
-  color: var(--color-text-muted);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  margin-bottom: 32px;
-}
-.hero-buttons {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-/* ---------- Feed & Grids ---------- */
-.announcement-grid,
-.posts-feed {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 32px;
-}
-.card {
-  background: var(--color-card-bg);
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-border);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-}
-.media-preview img,
-.media-preview iframe {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-.card-body {
-  padding: 24px;
-}
-.card-body h4 {
-  font-size: 1.2rem;
-  font-weight: 800;
-  margin: 0 0 8px;
-}
-.card-body p {
-  color: var(--color-text-muted);
-  line-height: 1.5;
-  margin-bottom: 20px;
-}
-.post-meta {
-  display: flex;
-  justify-content: space-between;
-  border-top: 1px solid var(--color-border);
-  padding-top: 14px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-/* ---------- Profile Summary ---------- */
-.user-area {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 24px;
-  padding: 24px 32px;
-  background: white;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  margin-bottom: 32px;
-}
-.profile-summary {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.profile-photo {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  cursor: pointer;
-}
-.profile-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.profile-placeholder {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: white;
-}
-.profile-info .info-line {
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-/* ---------- Filter Chips ---------- */
-.filter-chip {
-  background: transparent;
-  border: 1px solid var(--color-border);
-  padding: 6px 16px;
-  border-radius: 30px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.filter-chip.active,
-.filter-chip:hover {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: white;
-}
-
-/* ---------- Responsive ---------- */
-@media (max-width: 768px) {
-  .glass-panel,
-  .sharp-card {
-    padding: 24px;
-  }
-  .user-area {
-    flex-direction: column;
-    text-align: center;
-  }
-  .profile-summary {
-    flex-direction: column;
-  }
-  .announcement-grid,
-  .posts-feed {
-    grid-template-columns: 1fr;
-  }
-  .hero-section {
-    padding: 40px 24px;
-    text-align: center;
-  }
-  .hero-buttons {
-    justify-content: center;
-  }
-}
-/* ---------- Glass Button – Light, subtle, modern ---------- */
+/* ---- Secondary glass button (used for pagination, reset, filters) ---- */
 .btn-glass {
-  margin: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  padding: 10px 20px;
+  gap: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-full);            /* pill shape */
+  padding: 10px 18px;
   font-family: var(--font-family-primary);
   font-weight: 700;
   font-size: 0.85rem;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(4px);
-  color: var(--color-text-main);
+  background: var(--color-white);
+  color: var(--color-text);
   box-shadow: var(--shadow-sm);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s;
 }
-
 .btn-glass:hover {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--gradient-1);
   color: white;
-  transform: translateY(-2px);
+  border-color: transparent;
+  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
-
 .btn-glass:active {
   transform: translateY(0) scale(0.98);
 }
-
-/* Small variant (used in admin dashboard) */
+.btn-glass:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
 .btn-glass.btn-sm {
   padding: 6px 14px;
   font-size: 0.75rem;
 }
 
-/* Optional: outline version */
-.btn-glass.outline {
-  background: transparent;
+/* ---- Outline refresh button (header) ---- */
+.btn-sharp-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.2rem;
   border: 2px solid var(--color-primary);
-  color: var(--color-primary);
-}
-.btn-glass.outline:hover {
-  background: var(--color-primary);
-  color: white;
-}
-
-/* ===== MODAL OVERRIDES – Sharp Theme for Bootstrap Modals ===== */
-.modal-content {
-  border: none !important;
-  border-radius: var(--radius-card) !important;
-  background: var(--color-card-bg) !important;
-  box-shadow: var(--shadow-lg) !important;
-  overflow: hidden;
-}
-
-.modal-header {
-  border-bottom: 1px solid var(--color-border) !important;
-  padding: 24px 28px !important;
-  background: var(--color-card-bg);
-}
-
-.modal-header .modal-title {
-  font-weight: 800 !important;
-  font-size: 1.2rem !important;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--color-text-main);
-}
-
-.modal-header .btn-close {
+  border-radius: var(--radius-button);
   background: transparent;
-  font-size: 1.4rem;
-  opacity: 0.8;
-  transition: all 0.2s;
-  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.05));
-}
-.modal-header .btn-close:hover {
-  opacity: 1;
-  transform: scale(1.1);
-}
-
-/* Override Bootstrap default close button – make it match sharp style */
-.btn-close {
-  background: none !important;
-  color: var(--color-text-muted);
-  font-family: monospace;
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.btn-close::before {
-  content: "✕";
-}
-.btn-close:focus {
-  outline: none;
-  box-shadow: var(--shadow-glow);
-}
-
-.modal-body {
-  padding: 28px !important;
-  background: var(--color-card-bg);
-}
-
-.modal-footer {
-  border-top: 1px solid var(--color-border) !important;
-  padding: 20px 28px !important;
-  background: #fafafa;
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-/* Attendance table inside modal */
-.sharp-table {
-  width: 100%;
-  border-collapse: collapse;
+  color: var(--color-primary);
+  font-family: var(--font-family-primary);
+  font-weight: 700;
   font-size: 0.85rem;
-}
-.sharp-table th,
-.sharp-table td {
-  padding: 12px 8px;
-  text-align: left;
-  border-bottom: 1px solid var(--color-border);
-}
-.sharp-table th {
-  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: var(--color-surface);
-}
-.sharp-table tbody tr:hover {
-  background: rgba(224, 36, 94, 0.03);
-}
-.muted-id {
-  font-size: 0.7rem;
-  color: var(--color-text-muted);
-}
-
-/* Toggle switch customisation (form-switch) */
-.form-check-input {
-  width: 2.2em;
-  height: 1.2em;
-  margin-top: 0.1em;
-  background-color: var(--color-border);
-  border: 2px solid var(--color-text-muted);
-  background-image: none;
   cursor: pointer;
+  box-shadow: none;
+  transition: 0.2s;
 }
-.form-check-input:checked {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
+.btn-sharp-outline:hover {
+  background: var(--gradient-1);
+  color: white;
+  border-color: transparent;
 }
-.form-check-label {
-  margin-left: 8px;
-  font-weight: 600;
+.d-none { display: none !important; }
+.performance-mobile-card .class-mobile-body .d-flex {
+  margin-top: 0.5rem;
 }
-
-/* Responsive adjustments for modals on small screens */
-@media (max-width: 576px) {
-  .modal-body {
-    padding: 20px !important;
-  }
-  .sharp-table th,
-  .sharp-table td {
-    padding: 8px 4px;
-    font-size: 0.75rem;
-  }
-  .form-check-label {
-    font-size: 0.75rem;
-  }
+.performance-mobile-card .class-mobile-header {
+  align-items: center;
 }
 
-/* ---------- Utilities ---------- */
-.empty-state {
-  text-align: center;
-  padding: 48px;
-  color: var(--color-text-muted);
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius-card);
-}
-.spinner-square {
-  width: 32px;
-  height: 32px;
-  border: 3px solid rgba(224, 36, 94, 0.2);
-  border-top-color: var(--color-primary);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
+@media (min-width: 768px) {
+  .d-md-block { display: block !important; }
+  .d-md-none { display: none !important; }
 }

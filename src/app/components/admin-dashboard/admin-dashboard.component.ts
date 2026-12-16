@@ -46,6 +46,16 @@ export const dashboardAnimations = [
   ])
 ];
 
+// ---- Add these constants at top of file ----
+export const CLASS_CATEGORIES = [
+  { value: 'KIDS', label: 'Kids (Ages 4–7)' },
+  { value: 'TEENS', label: 'Teens (Ages 8–12)' },
+  { value: 'ADULTS', label: 'Adults (Ages 13+)' }
+] as const;
+
+export type ClassCategory = 'KIDS' | 'TEENS' | 'ADULTS';
+export type ContentStatus = 'DRAFT' | 'PUBLISHED' | 'HIDDEN';
+
 @Component({
   selector: 'app-admin-dashboard',
   templateUrl: './admin-dashboard.component.html',
@@ -74,27 +84,20 @@ export class AdminDashboardComponent implements OnInit {
   instructorStats: any[] = [];
   activeInstructors: any[] = [];
   groups: any[] = [];
+  loadingGroups: boolean = false;
+  currentUser: any = null;
   announcements: any[] = [];
   posts: any[] = [];
-  activeStudents: any[] = [];
 
-  // --------------------------------------------------------------------
-  // Selected items (modals)
-  // --------------------------------------------------------------------
-  selectedInstructor: any = null;
-  selectedClass: any = null;
-  selectedStudent: any = null;
-  selectedAnnouncement: any = null;
-  registrations: any[] = [];
+  instructorFilter: string = '';
+  groupFilter: string = '';
+  filteredClasses: any[] = [];
 
-  // --------------------------------------------------------------------
-  // Forms
-  // --------------------------------------------------------------------
-  classForm: FormGroup;
-  payRateForm: FormGroup;
-  announcementForm: FormGroup;
-  postForm: FormGroup;
-
+  // Modal flags and forms
+  // showAnnouncementModal = false;
+  // showPostModal = false;
+  announcementForm: FormGroup | undefined;
+  postForm: FormGroup | undefined;
   editingAnnouncementId: number | null = null;
   editingPostId: number | null = null;
   selectedFile: File | null = null;
@@ -111,10 +114,26 @@ export class AdminDashboardComponent implements OnInit {
   // Payment & month
   // --------------------------------------------------------------------
   selectedMonth: string = new Date().toISOString().slice(0, 7);
+  selectedInstructor: any = null;
+  userSearchTerm: string = '';
+  studentSearchTerm: string = '';
 
-  // --------------------------------------------------------------------
-  // Pagination
-  // --------------------------------------------------------------------
+  creatingClass: boolean = false;
+  loadingClasses: boolean = false;
+  loadingPayments: boolean = false;
+  calculatingPayments: boolean = false;
+
+  selectedAnnouncement: any = null;
+registrations: any[] = [];
+
+  errorMessage: string = '';
+  successMessage: string = '';
+  markingAttendance: boolean = false;
+  activeStudents: any[] = [];
+  assigningStudent: boolean = false;
+  selectedStudent: any = null;
+  selectedClass: any = null;
+  loadingStudents: boolean = false;
   pageSize = 6;
   classPage = 1;
   userPage = 1;
@@ -147,9 +166,10 @@ export class AdminDashboardComponent implements OnInit {
   // --------------------------------------------------------------------
   today: string = new Date().toISOString().split('T')[0];
 
-  // --------------------------------------------------------------------
-  // Constructor
-  // --------------------------------------------------------------------
+  classForm: FormGroup;
+  payRateForm: FormGroup;
+loading: any;
+
   constructor(
     private apiService: ApiService,
     private authService: AuthService,
@@ -164,6 +184,7 @@ export class AdminDashboardComponent implements OnInit {
     // Class form
     this.classForm = this.fb.group({
       class_name: ['', Validators.required],
+      class_category: ['ADULTS', Validators.required],   // NEW
       class_date: ['', Validators.required],
       class_time: ['', Validators.required],
       instructor_id: [''],
@@ -185,8 +206,8 @@ export class AdminDashboardComponent implements OnInit {
       registration_enabled: [false],
       registration_type: ['FREE'],
       price: [0],
-      event_date: [''],
-      event_start_time: ['']
+      event_date: [''],          // add
+      event_start_time: ['']     // add
     });
 
     // Post form
@@ -194,7 +215,8 @@ export class AdminDashboardComponent implements OnInit {
       title: [''],
       description: [''],
       video_url: ['', Validators.required],
-      thumbnail_url: ['']
+      thumbnail_url: [''],
+      status: ['PUBLISHED']    // NEW: DRAFT | PUBLISHED | HIDDEN
     });
   }
 
@@ -207,14 +229,25 @@ export class AdminDashboardComponent implements OnInit {
     this.loadGroups();
     this.loadAnnouncements();
     this.loadPosts();
-    this.loadSettings();
-    this.loadingdata = false;
+    
   }
 
-  // --------------------------------------------------------------------
-  // Data loading – main
-  // --------------------------------------------------------------------
-  loadAllData(): void {
+  loadGroups() {
+    this.loadingGroups = true;
+    this.apiService.getGroups().subscribe({
+      next: (data: any) => {
+        this.groups = data;
+        this.loadingGroups = false;
+      },
+      error: (error) => {
+        console.error('Error loading groups:', error);
+        this.loadingGroups = false;
+      }
+    });
+  }
+
+
+  loadAllData() {
     this.loadUsers();
     this.loadClasses();
     this.loadPayments();
@@ -236,7 +269,25 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
-  loadClasses(): void {
+  viewRegistrations(ann: any) {
+  this.selectedAnnouncement = ann;
+  this.announcementService.getRegistrations(ann.id).subscribe(regs => {
+    this.registrations = regs;
+    this.modalService.openModal('registrationsModal');
+  });
+}
+
+closeRegistrationsModal() {
+  this.modalService.closeModal('registrationsModal');
+}
+
+markRegistrationPaid(regId: number) {
+  this.announcementService.markRegistrationPaid(regId).subscribe(() => {
+    this.viewRegistrations(this.selectedAnnouncement);   // refresh the list
+  });
+}
+
+  loadClasses() {
     this.loadingClasses = true;
     this.apiService.getAllClassesForAdmin().subscribe({
       next: (data) => {
@@ -341,96 +392,49 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
-  loadStudentsFromUsersList(): void {
-    this.apiService.getUsers().subscribe({
-      next: (data) => {
-        const studentUsers = data.filter((u: any) => u.role === 'STUDENT' && u.is_active && u.student_id);
-        this.activeStudents = studentUsers.map((s: any) => ({
-          student_id: s.student_id,
-          user_id: s.id,
-          name: s.name,
-          email: s.email
-        }));
+  loadSettings() {
+  this.apiService.getSettings().subscribe((settings: any) => {
+    this.academicYear.start = settings.academic_year_start || '';
+    this.academicYear.end = settings.academic_year_end || '';
+  });
+}
+
+saveAcademicYear() {
+  this.apiService.updateSettings({
+    academic_year_start: this.academicYear.start,
+    academic_year_end: this.academicYear.end
+  }).subscribe(() => {
+    alert('Academic year updated!');
+  });
+}
+
+
+  loadInstructorStats() {
+    this.apiService.getInstructorTagSummary().subscribe({
+      next: (data: any) => {
+        this.instructorStats = data;
       },
-      error: (err) => console.error(err)
+      error: (error) => {
+        console.error('Error loading instructor tag summary:', error);
+        this.instructorStats = [];
+      }
     });
   }
 
-  // --------------------------------------------------------------------
-  // Announcements & Posts
-  // --------------------------------------------------------------------
-  loadAnnouncements(): void {
-    this.announcementService.getAll().subscribe(data => this.announcements = data);
+  // Modal Methods
+  openCreateClassModal() {
+    this.classForm.reset();
+    this.modalService.openModal('createClassModal');
   }
 
-  loadPosts(): void {
-    this.postService.getAll().subscribe(data => {
-      this.posts = data.map((post: any) => ({
-        ...post,
-        safeVideoUrl: this.sanitizeUrl(post.video_url)
-      }));
-    });
+  closeCreateClassModal() {
+    this.modalService.closeModal('createClassModal');
   }
 
-  openAnnouncementModal(announcement?: any): void {
-    if (announcement) {
-      this.editingAnnouncementId = announcement.id;
-      this.announcementForm.patchValue(announcement);
-    } else {
-      this.editingAnnouncementId = null;
-      this.announcementForm.reset({
-        category: 'EVENTS',
-        media_type: 'IMAGE',
-        registration_enabled: false,
-        registration_type: 'FREE',
-        price: 0,
-        event_date: '',
-        event_start_time: ''
-      });
-    }
-    this.selectedFile = null;
-    this.modalService.openModal('announcementModal');
-  }
-
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) this.selectedFile = input.files[0];
-  }
-
-  saveAnnouncement(): void {
-    if (this.announcementForm.invalid) return;
-    const formData = new FormData();
-    Object.keys(this.announcementForm.value).forEach(key => {
-      const val = this.announcementForm.value[key];
-      if (val !== undefined && val !== null) formData.append(key, val);
-    });
-    if (this.selectedFile) formData.append('image', this.selectedFile);
-
-    const request = this.editingAnnouncementId
-      ? this.announcementService.update(this.editingAnnouncementId, formData)
-      : this.announcementService.create(formData);
-    request.subscribe({
-      next: () => {
-        this.loadAnnouncements();
-        this.modalService.closeModal('announcementModal');
-        alert('Announcement saved');
-      },
-      error: (err) => alert('Error: ' + err.error?.error)
-    });
-  }
-
-  deleteAnnouncement(id: number): void {
-    if (confirm('Delete this announcement?')) {
-      this.announcementService.delete(id).subscribe(() => this.loadAnnouncements());
-    }
-  }
-
-  viewRegistrations(ann: any): void {
-    this.selectedAnnouncement = ann;
-    this.announcementService.getRegistrations(ann.id).subscribe(regs => {
-      this.registrations = regs;
-      this.modalService.openModal('registrationsModal');
-    });
+  openPayRateModal(user: any) {
+    this.selectedInstructor = user;
+    this.payRateForm.patchValue({ payRate: user.pay_per_class || 30 });
+    this.modalService.openModal('payRateModal');
   }
 
   closeRegistrationsModal(): void {
@@ -687,32 +691,84 @@ export class AdminDashboardComponent implements OnInit {
     this.studentPage = 1;
   }
 
-  applyClassFilters(): void {
-    let result = this.classes;
-    if (this.instructorFilter) {
-      result = result.filter(c => c.instructor_name === this.instructorFilter);
-    }
-    if (this.groupFilter) {
-      result = result.filter(c => c.group_name === this.groupFilter);
-    }
-    this.filteredClasses = result;
-    this.classPage = 1;
+  getTotalPayments(): number {
+    return this.payments.reduce((total, payment) => total + (payment.total_amount || 0), 0);
   }
 
-  resetClassFilters(): void {
-    this.instructorFilter = '';
-    this.groupFilter = '';
-    this.filteredClasses = [...this.classes];
-    this.classPage = 1;
+  getTotalClasses(): number {
+    return this.filteredStudentStats.reduce((total, stat) => total + (stat.total_classes || 0), 0);
   }
 
-  // --------------------------------------------------------------------
-  // Academic Year (optional – implement if needed)
-  // --------------------------------------------------------------------
-  loadSettings(): void {
-    this.apiService.getSettings().subscribe((settings: any) => {
-      this.academicYear.start = settings.academic_year_start || '';
-      this.academicYear.end = settings.academic_year_end || '';
+  getTotalAttended(): number {
+    return this.filteredStudentStats.reduce((total, stat) => total + (stat.attended_classes || 0), 0);
+  }
+
+  getTotalMissed(): number {
+    return this.filteredStudentStats.reduce((total, stat) => total + (stat.total_classes - stat.attended_classes), 0);
+  }
+  getMissedClasses(stat: any): number {
+    return (stat.total_classes || 0) - (stat.attended_classes || 0);
+  }
+
+
+  loadAnnouncements() {
+    this.announcementService.getAll().subscribe(data => this.announcements = data);
+  }
+  loadPosts() {
+  this.postService.getAll().subscribe(data => {
+    this.posts = data.map((post: any) => ({
+      ...post,
+      safeVideoUrl: this.sanitizeUrl(post.video_url)
+    }));
+  });
+}
+trackById(index: number, item: any): number {
+  return item.id;
+}
+  openAnnouncementModal(announcement?: any) {
+    if (announcement) {
+      this.editingAnnouncementId = announcement.id;
+      this.announcementForm?.patchValue(announcement);
+    } else {
+      this.editingAnnouncementId = null;
+      this.announcementForm?.reset({
+        category: 'EVENTS',
+        media_type: 'IMAGE',
+        registration_enabled: false,
+        registration_type: 'FREE',
+        price: 0,
+        event_date: [''],
+        event_start_time: ['']
+      });
+    }
+    this.selectedFile = null;
+    this.modalService.openModal('announcementModal');
+  }
+
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) this.selectedFile = input.files[0];
+  }
+
+  saveAnnouncement() {
+    if (!this.announcementForm || this.announcementForm.invalid) return;
+    const formData = new FormData();
+    Object.keys(this.announcementForm.value).forEach(key => {
+      let val = this.announcementForm?.value[key];
+      if (val !== undefined && val !== null) formData.append(key, val);
+    });
+    if (this.selectedFile) formData.append('image', this.selectedFile);
+
+    const request = this.editingAnnouncementId
+      ? this.announcementService.update(this.editingAnnouncementId, formData)
+      : this.announcementService.create(formData);
+    request.subscribe({
+      next: () => {
+        this.loadAnnouncements();
+        this.modalService.closeModal('announcementModal');   // ✅ close properly
+        alert('Announcement saved');
+      },
+      error: (err) => alert('Error: ' + err.error?.error)
     });
   }
 
@@ -725,24 +781,33 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
-  // --------------------------------------------------------------------
-  // Utilities
-  // --------------------------------------------------------------------
-  getAttendancePercentage(stat: any): number {
-    if (!stat.total_classes) return 0;
-    return Math.round((stat.attended_classes / stat.total_classes) * 100);
+  // ------------------------------
+  // Posts CRUD
+  // ------------------------------
+  openPostModal(post?: any) {
+    if (post) {
+      this.editingPostId = post.id;
+      this.postForm?.patchValue(post);
+    } else {
+      this.editingPostId = null;
+      this.postForm?.reset();
+    }
+    this.modalService.openModal('postModal');
   }
-
-  getMissedClasses(stat: any): number {
-    return (stat.total_classes || 0) - (stat.attended_classes || 0);
-  }
-
-  getTotalClasses(): number {
-    return this.filteredStudentStats.reduce((sum, s) => sum + (s.total_classes || 0), 0);
-  }
-
-  getTotalAttended(): number {
-    return this.filteredStudentStats.reduce((sum, s) => sum + (s.attended_classes || 0), 0);
+  savePost() {
+    if (!this.postForm || this.postForm.invalid) return;
+    const formValue = this.postForm.value;
+    const request = this.editingPostId
+      ? this.postService.update(this.editingPostId, formValue)
+      : this.postService.create(formValue);
+    request.subscribe({
+      next: () => {
+        this.loadPosts();
+        this.modalService.closeModal('postModal');    // ✅ close properly
+        alert('Post saved');
+      },
+      error: (err) => alert('Error: ' + err.error?.error)
+    });
   }
 
   getTotalMissed(): number {
@@ -761,6 +826,41 @@ export class AdminDashboardComponent implements OnInit {
   get uniqueInstructors(): string[] {
     const names = this.classes.map(c => c.instructor_name).filter((n, i, arr) => n && arr.indexOf(n) === i);
     return names.sort();
+  }
+
+  toggleAnnouncementStatus(ann: any, newStatus: ContentStatus) {
+    const fd = new FormData();
+    fd.append('status', newStatus);
+
+    this.announcementService.update(ann.id, fd).subscribe({
+      next: () => {
+        this.loadAnnouncements();
+        this.successMessage =
+          `Announcement set to ${newStatus.toLowerCase()}`;
+        setTimeout(() => this.successMessage = '', 2500);
+      },
+      error: (error) => {
+        console.error('Error updating announcement status:', error);
+        this.errorMessage = 'Failed to update announcement status.';
+        setTimeout(() => this.errorMessage = '', 3000);
+      }
+    });
+  }
+
+  togglePostStatus(post: any, newStatus: ContentStatus) {
+    this.postService.update(post.id, { status: newStatus } as any).subscribe({
+      next: () => {
+        this.loadPosts();
+        this.successMessage =
+          `Post set to ${newStatus.toLowerCase()}`;
+        setTimeout(() => this.successMessage = '', 2500);
+      },
+      error: (error) => {
+        console.error('Error updating post status:', error);
+        this.errorMessage = 'Failed to update post status.';
+        setTimeout(() => this.errorMessage = '', 3000);
+      }
+    });
   }
 
   get uniqueGroups(): string[] {
@@ -791,73 +891,86 @@ export class AdminDashboardComponent implements OnInit {
   // Pagination getters (used in template)
   // --------------------------------------------------------------------
   get totalClassPages(): number {
-    return Math.ceil(this.filteredClasses.length / this.pageSize);
-  }
-  get paginatedClasses(): any[] {
-    const start = (this.classPage - 1) * this.pageSize;
-    return this.filteredClasses.slice(start, start + this.pageSize);
-  }
-  prevClassPage(): void { if (this.classPage > 1) this.classPage--; }
-  nextClassPage(): void { if (this.classPage < this.totalClassPages) this.classPage++; }
-  goToClassPage(p: number): void { if (p >= 1 && p <= this.totalClassPages) this.classPage = p; }
+  return Math.ceil(this.filteredClasses.length / this.pageSize);
+}
+get paginatedClasses(): any[] {
+  const start = (this.classPage - 1) * this.pageSize;
+  return this.filteredClasses.slice(start, start + this.pageSize);
+}
+prevClassPage() { if (this.classPage > 1) this.classPage--; }
+nextClassPage() { if (this.classPage < this.totalClassPages) this.classPage++; }
+goToClassPage(p: number) { if (p >= 1 && p <= this.totalClassPages) this.classPage = p; }
 
-  get totalUserPages(): number {
-    return Math.ceil(this.filteredUsers.length / this.pageSize);
-  }
-  get paginatedUsers(): any[] {
-    const start = (this.userPage - 1) * this.pageSize;
-    return this.filteredUsers.slice(start, start + this.pageSize);
-  }
-  prevUserPage(): void { if (this.userPage > 1) this.userPage--; }
-  nextUserPage(): void { if (this.userPage < this.totalUserPages) this.userPage++; }
+// ---- Users ----
+userPage = 1;
+get totalUserPages(): number {
+  return Math.ceil(this.filteredUsers.length / this.pageSize);
+}
+get paginatedUsers(): any[] {
+  const start = (this.userPage - 1) * this.pageSize;
+  return this.filteredUsers.slice(start, start + this.pageSize);
+}
+prevUserPage() { if (this.userPage > 1) this.userPage--; }
+nextUserPage() { if (this.userPage < this.totalUserPages) this.userPage++; }
 
-  get totalStudentPages(): number {
-    return Math.ceil(this.filteredStudentStats.length / this.pageSize);
-  }
-  get paginatedStudentStats(): any[] {
-    const start = (this.studentPage - 1) * this.pageSize;
-    return this.filteredStudentStats.slice(start, start + this.pageSize);
-  }
-  prevStudentPage(): void { if (this.studentPage > 1) this.studentPage--; }
-  nextStudentPage(): void { if (this.studentPage < this.totalStudentPages) this.studentPage++; }
+// ---- Student Stats ----
+studentPage = 1;
+get totalStudentPages(): number {
+  return Math.ceil(this.filteredStudentStats.length / this.pageSize);
+}
+get paginatedStudentStats(): any[] {
+  const start = (this.studentPage - 1) * this.pageSize;
+  return this.filteredStudentStats.slice(start, start + this.pageSize);
+}
+prevStudentPage() { if (this.studentPage > 1) this.studentPage--; }
+nextStudentPage() { if (this.studentPage < this.totalStudentPages) this.studentPage++; }
 
-  get totalInstructorPages(): number {
-    return Math.ceil(this.instructorStats.length / this.pageSize);
-  }
-  get paginatedInstructorStats(): any[] {
-    const start = (this.instructorPage - 1) * this.pageSize;
-    return this.instructorStats.slice(start, start + this.pageSize);
-  }
-  prevInstructorPage(): void { if (this.instructorPage > 1) this.instructorPage--; }
-  nextInstructorPage(): void { if (this.instructorPage < this.totalInstructorPages) this.instructorPage++; }
+// ---- Instructor Stats ----
+instructorPage = 1;
+get totalInstructorPages(): number {
+  return Math.ceil(this.instructorStats.length / this.pageSize);
+}
+get paginatedInstructorStats(): any[] {
+  const start = (this.instructorPage - 1) * this.pageSize;
+  return this.instructorStats.slice(start, start + this.pageSize);
+}
+prevInstructorPage() { if (this.instructorPage > 1) this.instructorPage--; }
+nextInstructorPage() { if (this.instructorPage < this.totalInstructorPages) this.instructorPage++; }
 
-  get totalPaymentPages(): number {
-    return Math.ceil(this.payments.length / this.pageSize);
-  }
-  get paginatedPayments(): any[] {
-    const start = (this.paymentPage - 1) * this.pageSize;
-    return this.payments.slice(start, start + this.pageSize);
-  }
-  prevPaymentPage(): void { if (this.paymentPage > 1) this.paymentPage--; }
-  nextPaymentPage(): void { if (this.paymentPage < this.totalPaymentPages) this.paymentPage++; }
+// ---- Payments ----
+paymentPage = 1;
+get totalPaymentPages(): number {
+  return Math.ceil(this.payments.length / this.pageSize);
+}
+get paginatedPayments(): any[] {
+  const start = (this.paymentPage - 1) * this.pageSize;
+  return this.payments.slice(start, start + this.pageSize);
+}
+prevPaymentPage() { if (this.paymentPage > 1) this.paymentPage--; }
+nextPaymentPage() { if (this.paymentPage < this.totalPaymentPages) this.paymentPage++; }
 
-  get totalAnnouncementPages(): number {
-    return Math.ceil(this.announcements.length / this.pageSize);
-  }
-  get paginatedAnnouncements(): any[] {
-    const start = (this.announcementPage - 1) * this.pageSize;
-    return this.announcements.slice(start, start + this.pageSize);
-  }
-  prevAnnouncementPage(): void { if (this.announcementPage > 1) this.announcementPage--; }
-  nextAnnouncementPage(): void { if (this.announcementPage < this.totalAnnouncementPages) this.announcementPage++; }
+// ---- Announcements ----
+announcementPage = 1;
+get totalAnnouncementPages(): number {
+  return Math.ceil(this.announcements.length / this.pageSize);
+}
+get paginatedAnnouncements(): any[] {
+  const start = (this.announcementPage - 1) * this.pageSize;
+  return this.announcements.slice(start, start + this.pageSize);
+}
+prevAnnouncementPage() { if (this.announcementPage > 1) this.announcementPage--; }
+nextAnnouncementPage() { if (this.announcementPage < this.totalAnnouncementPages) this.announcementPage++; }
 
-  get totalPostPages(): number {
-    return Math.ceil(this.posts.length / this.pageSize);
-  }
-  get paginatedPosts(): any[] {
-    const start = (this.postPage - 1) * this.pageSize;
-    return this.posts.slice(start, start + this.pageSize);
-  }
-  prevPostPage(): void { if (this.postPage > 1) this.postPage--; }
-  nextPostPage(): void { if (this.postPage < this.totalPostPages) this.postPage++; }
+// ---- Posts ----
+postPage = 1;
+get totalPostPages(): number {
+  return Math.ceil(this.posts.length / this.pageSize);
+}
+get paginatedPosts(): any[] {
+  const start = (this.postPage - 1) * this.pageSize;
+  return this.posts.slice(start, start + this.pageSize);
+}
+prevPostPage() { if (this.postPage > 1) this.postPage--; }
+nextPostPage() { if (this.postPage < this.totalPostPages) this.postPage++; }
+
 }

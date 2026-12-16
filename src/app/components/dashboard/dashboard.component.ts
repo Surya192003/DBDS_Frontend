@@ -120,17 +120,34 @@ export class DashboardComponent implements OnInit, OnDestroy {
       });
   }
 
+<<<<<<< HEAD
+loadAnnouncements() {
+  this.announcementService.getAll().subscribe((data: any[]) => {
+    this.announcements = data
+      // Defensive: only published content should ever reach the public dashboard
+      .filter(ann => (ann.status ?? 'PUBLISHED') === 'PUBLISHED')
+      .map(ann => ({
+=======
   loadAnnouncements() {
     this.announcementService.getAll().subscribe(data => {
       this.announcements = data.map(ann => ({
+>>>>>>> origin/main
         ...ann,
+        status: ann.status ?? 'PUBLISHED',
         fullImageUrl: this.getFullImageUrl(ann.image_storage || ann.media_url),
         safeVideoUrl: ann.media_type === 'VIDEO' ? this.sanitizeUrl(ann.media_url) : null,
       }));
+<<<<<<< HEAD
+    this.filterAnnouncements(this.selectedCategory);
+  });
+}
+
+=======
 
       this.filterAnnouncements(this.selectedCategory);
     });
   }
+>>>>>>> origin/main
 
   filterAnnouncements(category: string) {
     this.selectedCategory = category;
@@ -179,6 +196,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   return eventDate < now;
 }
 
+<<<<<<< HEAD
+loadPosts() {
+  this.postService.getAll().subscribe((data: any[]) => {
+    this.posts = data
+      .filter(post => (post.status ?? 'PUBLISHED') === 'PUBLISHED')
+      .map(post => ({
+=======
   togglePasswordChange() {
     this.showPasswordFields = !this.showPasswordFields;
     if (!this.showPasswordFields) {
@@ -193,33 +217,40 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loadPosts() {
     this.postService.getAll().subscribe((data: any[]) => {
       this.posts = data.map(post => ({
+>>>>>>> origin/main
         ...post,
+        status: post.status ?? 'PUBLISHED',
         safeVideoUrl: this.sanitizeUrl(post.video_url),
       }));
-    });
-  }
+  });
+}
 
   // ---------- Registration (handles both free & paid) ----------
-  registerForAnnouncement(annId: number) {
-    if (!this.user) return;
-    const ann = this.announcements.find(a => a.id === annId);
-    if (!ann) return;
+registerForAnnouncement(annId: number) {
+  if (!this.user) return;
+  const ann = this.announcements.find(a => a.id === annId);
+  if (!ann) return;
 
-    if (ann.registration_type === 'PAID') {
-      // Open payment modal instead of direct registration
-      this.selectedAnnouncement = ann;
-      this.paymentDetails = {
-        transaction_id: '',
-        payment_date: '',
-        payment_time: '',
-        payment_type: ''
-      };
-      this.showPaymentModal = true;
-    } else {
-      // Free registration
-      this.doRegister(ann.id, {});
-    }
+  // Extra safety: don't allow registration on non-published content
+  if ((ann.status ?? 'PUBLISHED') !== 'PUBLISHED') {
+    alert('This announcement is no longer available.');
+    this.loadAnnouncements();   // refresh list
+    return;
   }
+
+  if (ann.registration_type === 'PAID') {
+    this.selectedAnnouncement = ann;
+    this.paymentDetails = {
+      transaction_id: '',
+      payment_date: '',
+      payment_time: '',
+      payment_type: ''
+    };
+    this.showPaymentModal = true;
+  } else {
+    this.doRegister(ann.id, {});
+  }
+}
 
   closePaymentModal() {
     this.showPaymentModal = false;

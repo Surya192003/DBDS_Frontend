@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "announcement_id": 1,
+    "user_id": 5,
+    "user_name": "Ciara Doyle",
+    "user_email": "student1@dbds.test",
+    "status": "COMPLETED",
+    "registered_at": "2026-12-02T10:00:00.000Z",
+    "name": "Ciara Doyle",
+    "email": "student1@dbds.test",
+    "role": "STUDENT"
+  },
+  {
+    "id": 2,
+    "announcement_id": 4,
+    "user_id": 5,
+    "user_name": "Ciara Doyle",
+    "user_email": "student1@dbds.test",
+    "status": "PENDING",
+    "registered_at": "2026-12-07T10:00:00.000Z",
+    "name": "Ciara Doyle",
+    "email": "student1@dbds.test",
+    "role": "STUDENT"
+  }
+]

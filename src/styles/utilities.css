@@ -1,0 +1,59 @@
+/* =====================================================================
+   DBDS Design System — Utility classes
+   Small, single-purpose helpers. Use sparingly; prefer component classes.
+   ===================================================================== */
+
+/* Text colours */
+.text-primary   { color: var(--color-primary) !important; }
+.text-secondary { color: var(--color-secondary) !important; }
+.text-muted     { color: var(--color-text-muted) !important; }
+.text-success   { color: var(--color-success) !important; }
+.text-warning   { color: var(--color-warning) !important; }
+.text-danger    { color: var(--color-danger) !important; }
+.text-inverse   { color: var(--color-text-inverse) !important; }
+
+/* Backgrounds */
+.bg-surface  { background: var(--color-surface) !important; }
+.bg-mist     { background: var(--color-bg) !important; }
+.bg-primary  { background: var(--color-primary) !important; color: var(--color-text-inverse) !important; }
+.bg-secondary{ background: var(--color-secondary) !important; }
+.bg-accent   { background: var(--color-accent) !important; }
+
+/* Borders */
+.border       { border: var(--border-light) !important; }
+.border-none  { border: none !important; }
+.rounded      { border-radius: var(--radius-md) !important; }
+.rounded-full { border-radius: var(--radius-full) !important; }
+
+/* Spacing (margin/padding) */
+.m-0 { margin: 0 !important; }
+.mt-2 { margin-top: var(--space-2) !important; }
+.mt-3 { margin-top: var(--space-3) !important; }
+.mt-4 { margin-top: var(--space-4) !important; }
+.mb-2 { margin-bottom: var(--space-2) !important; }
+.mb-3 { margin-bottom: var(--space-3) !important; }
+.mb-4 { margin-bottom: var(--space-4) !important; }
+.mb-5 { margin-bottom: var(--space-6) !important; }
+.p-0 { padding: 0 !important; }
+.p-3 { padding: var(--space-3) !important; }
+.p-4 { padding: var(--space-4) !important; }
+
+/* Flex/stack helpers */
+.stack   { display: flex; flex-direction: column; gap: var(--space-4); }
+.stack-2 { display: flex; flex-direction: column; gap: var(--space-2); }
+.row     { display: flex; flex-direction: row; gap: var(--space-4); align-items: center; }
+.row-between { display: flex; justify-content: space-between; align-items: center; }
+.wrap    { flex-wrap: wrap; }
+.grow    { flex: 1 1 auto; }
+
+/* Text alignment */
+.text-center { text-align: center; }
+.text-right  { text-align: right; }
+
+/* Visibility */
+.d-none { display: none !important; }
+
+@media (min-width: 768px) {
+  .d-md-block { display: block !important; }
+  .d-md-none  { display: none !important; }
+}

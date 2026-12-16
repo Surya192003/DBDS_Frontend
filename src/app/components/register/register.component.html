@@ -1,9 +1,83 @@
-<div class="auth-container">
-  <div class="sharp-card auth-card">
-    <div class="auth-header">
-      <h2 class="title-text">NEW_USER_REGISTRATION</h2>
-      <p class="tagline">DBDS_IRELAND // SECURE_PORTAL</p>
+<app-auth-layout
+  title="NEW_USER_REGISTRATION"
+  subtitle="DBDS_IRELAND // SECURE_PORTAL"
+  [cardWidth]="520">
+
+  <app-alert *ngIf="errorMessage" tone="danger" [dismissible]="true"
+             (dismissed)="errorMessage = ''">
+    {{ errorMessage }}
+  </app-alert>
+
+  <app-alert *ngIf="successMessage" tone="success" [dismissible]="true"
+             (dismissed)="successMessage = ''">
+    {{ successMessage }}
+  </app-alert>
+
+  <form (ngSubmit)="onSubmit()" class="auth-form">
+
+    <app-form-field label="FULL_NAME" forId="reg-name" [required]="true">
+      <input id="reg-name" type="text" class="sharp-input"
+             [(ngModel)]="name" name="name" required>
+    </app-form-field>
+
+    <app-form-field label="EMAIL_ADDRESS" forId="reg-email" [required]="true">
+      <input id="reg-email" type="email" class="sharp-input"
+             [(ngModel)]="email" name="email" required>
+    </app-form-field>
+
+    <app-form-field label="ACCESS_PASSWORD" forId="reg-password" [required]="true">
+      <input id="reg-password" type="password" class="sharp-input"
+             [(ngModel)]="password" name="password" required>
+    </app-form-field>
+
+    <app-form-field label="SYSTEM_ROLE" forId="reg-role" [required]="true">
+      <select id="reg-role" class="sharp-input" [(ngModel)]="role" name="role" required>
+        <option value="">SELECT_ROLE</option>
+        <option value="STUDENT">STUDENT</option>
+        <option value="INSTRUCTOR">INSTRUCTOR</option>
+      </select>
+    </app-form-field>
+
+    <app-form-field label="PROFILE_PHOTO (OPTIONAL)" forId="reg-photo">
+      <input id="reg-photo" type="file" class="sharp-input"
+             (change)="onFileSelected($event)" accept="image/*">
+    </app-form-field>
+
+    <section class="terms-section">
+      <span class="form-label">CHILD_PROTECTION_&amp;_TERMS</span>
+
+      <div class="terms-box">
+        <h6>1. IRELAND_CHILD_PROTECTION</h6>
+        <p>DBDS Ireland strictly adheres to the <strong>Children First Act 2015</strong>. All instructors are Garda Vetted.</p>
+
+        <h6>2. MEDIA_CONSENT</h6>
+        <p>DBDS reserves the right to use video clips/photos of students for promotional purposes on our website and social platforms.</p>
+
+        <h6>3. COMPETITIONS</h6>
+        <p>Selection for competitions will be communicated to parents. Specific information and concern-based consent will be required for every event.</p>
+      </div>
+
+      <label class="checkbox-container">
+        <input type="checkbox" id="terms"
+               [(ngModel)]="acceptedTerms" name="acceptedTerms">
+        <span>I_ACCEPT_ALL_SYSTEM_PROTOCOLS</span>
+      </label>
+    </section>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-block"
+              [disabled]="loading || !acceptedTerms">
+        <app-spinner *ngIf="loading" size="sm"></app-spinner>
+        {{ loading ? 'SYNCING...' : 'INITIALIZE_ACCOUNT' }}
+      </button>
+      <div class="text-center mt-4">
+        <a routerLink="/login" class="link-text">ALREADY_HAVE_ACCESS?_LOGIN</a>
+      </div>
     </div>
+<<<<<<< HEAD
+  </form>
+</app-auth-layout>
+=======
 
     <div *ngIf="errorMessage" class="msg-box error" (click)="errorMessage = ''">{{errorMessage}}</div>
     <div *ngIf="successMessage" class="msg-box success" (click)="successMessage = ''">{{successMessage}}</div>
@@ -71,3 +145,4 @@
   </div>
 </div>
 <app-footer></app-footer>
+>>>>>>> origin/main

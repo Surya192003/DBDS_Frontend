@@ -20,6 +20,16 @@ export class StudentDashboardComponent implements OnInit {
   posts: any[] = [];
   loading = false;
   currentUser: any;
+<<<<<<< HEAD
+  historySearchTerm = '';
+  historyStatusFilter = 'ALL';
+  filteredAttendanceHistory: any[] = [];
+  today: string|number|Date|null = new Date();
+  upcomingPage = 1;
+  pageSize = 6;
+  academicYear: { start: string; end: string } = { start: '', end: '' };
+
+=======
   historySearchTerm: string = '';
   historyStatusFilter: string = 'ALL';
   filteredAttendanceHistory: any[] = [];
@@ -27,6 +37,7 @@ export class StudentDashboardComponent implements OnInit {
   upcomingPage = 1;
   pageSize = 6;;
   academicYear: { start: string; end: string } = { start: '', end: '' };
+>>>>>>> origin/main
   constructor(
     private apiService: ApiService,
     private authService: AuthService,
@@ -57,7 +68,10 @@ export class StudentDashboardComponent implements OnInit {
       posts: this.postService.getAll()
     }).subscribe({
       next: (results) => {
+<<<<<<< HEAD
+=======
         // Filter function
+>>>>>>> origin/main
         const inRange = (dateStr: string) => {
           if (!this.academicYear.start || !this.academicYear.end) return true;
           const d = new Date(dateStr);
@@ -86,10 +100,14 @@ export class StudentDashboardComponent implements OnInit {
     this.attendanceSummary.present = this.attendanceHistory.filter(r => r.is_present).length;
     this.attendanceSummary.absent = this.attendanceSummary.totalClasses - this.attendanceSummary.present;
   }
+
   applyHistoryFilters() {
     let result = this.attendanceHistory;
 
+<<<<<<< HEAD
+=======
     // Filter by search term
+>>>>>>> origin/main
     if (this.historySearchTerm?.trim()) {
       const term = this.historySearchTerm.trim().toLowerCase();
       result = result.filter(record => {
@@ -98,7 +116,10 @@ export class StudentDashboardComponent implements OnInit {
       });
     }
 
+<<<<<<< HEAD
+=======
     // Filter by status
+>>>>>>> origin/main
     if (this.historyStatusFilter === 'PRESENT') {
       result = result.filter(record => record.is_present);
     } else if (this.historyStatusFilter === 'ABSENT') {
@@ -106,7 +127,11 @@ export class StudentDashboardComponent implements OnInit {
     }
 
     this.filteredAttendanceHistory = result;
+<<<<<<< HEAD
+    this.historyPage = 1;
+=======
     this.historyPage = 1;  // back to first page
+>>>>>>> origin/main
   }
 
   resetHistoryFilters() {
@@ -125,8 +150,11 @@ export class StudentDashboardComponent implements OnInit {
     return time ? time.substring(0, 5) : '';
   }
 
+<<<<<<< HEAD
+=======
   // Registration is not normally needed in student dashboard because they are already registered,
   // but if you want to allow registration from here (e.g., for new events), you can keep it.
+>>>>>>> origin/main
   registerForAnnouncement(id: number) {
     this.announcementService.register(id, {}).subscribe({
       next: () => {
@@ -136,8 +164,19 @@ export class StudentDashboardComponent implements OnInit {
       error: (err) => alert('Error: ' + err.error?.error)
     });
   }
+<<<<<<< HEAD
 
-  sanitizeUrl(url: string): SafeResourceUrl {
+  /**
+   * FIX: guard against undefined / null / empty URLs.
+   * Returns null when the URL is absent so templates can *ngIf it away.
+   */
+  sanitizeUrl(url: string | null | undefined): SafeResourceUrl | null {
+    if (!url || typeof url !== 'string' || url.trim() === '') {
+      return null;
+    }
+=======
+>>>>>>> origin/main
+
     let embedUrl = url;
     if (url.includes('youtube.com/watch?v=')) {
       const videoId = url.split('v=')[1].split('&')[0];
@@ -148,6 +187,8 @@ export class StudentDashboardComponent implements OnInit {
     }
     return this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl);
   }
+<<<<<<< HEAD
+=======
   get totalUpcomingPages(): number {
     return Math.ceil(this.upcomingClasses.length / this.pageSize);
   }
@@ -169,6 +210,29 @@ export class StudentDashboardComponent implements OnInit {
   }
   prevHistoryPage() { if (this.historyPage > 1) this.historyPage--; }
   nextHistoryPage() { if (this.historyPage < this.totalHistoryPages) this.historyPage++; }
+>>>>>>> origin/main
 
+  get totalUpcomingPages(): number {
+    return Math.ceil(this.upcomingClasses.length / this.pageSize);
+  }
+  get paginatedUpcoming(): any[] {
+    const start = (this.upcomingPage - 1) * this.pageSize;
+    return this.upcomingClasses.slice(start, start + this.pageSize);
+  }
+  prevUpcomingPage() { if (this.upcomingPage > 1) this.upcomingPage--; }
+  nextUpcomingPage() { if (this.upcomingPage < this.totalUpcomingPages) this.upcomingPage++; }
 
+  historyPage = 1;
+  get totalHistoryPages(): number {
+    return Math.ceil(this.filteredAttendanceHistory.length / this.pageSize);
+  }
+  get paginatedHistory(): any[] {
+    const start = (this.historyPage - 1) * this.pageSize;
+    return this.filteredAttendanceHistory.slice(start, start + this.pageSize);
+  }
+  prevHistoryPage() { if (this.historyPage > 1) this.historyPage--; }
+  nextHistoryPage() { if (this.historyPage < this.totalHistoryPages) this.historyPage++; }
+  trackByPostId(index: number, post: any): number | string {
+  return post.id ?? index;
+}
 }

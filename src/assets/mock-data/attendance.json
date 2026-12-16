@@ -1,0 +1,9 @@
+[
+  { "id": 1, "class_id": 1, "student_id": 1, "status": "PRESENT", "marked_by": 2 },
+  { "id": 2, "class_id": 1, "student_id": 2, "status": "LATE", "marked_by": 2 },
+  { "id": 3, "class_id": 1, "student_id": 3, "status": "ABSENT", "marked_by": 2 },
+  { "id": 4, "class_id": 2, "student_id": 1, "status": "PRESENT", "marked_by": 3 },
+  { "id": 5, "class_id": 2, "student_id": 3, "status": "PRESENT", "marked_by": 3 },
+  { "id": 6, "class_id": 3, "student_id": 2, "status": "PRESENT", "marked_by": 2 },
+  { "id": 7, "class_id": 3, "student_id": 3, "status": "ABSENT", "marked_by": 2 }
+]

@@ -1,0 +1,4 @@
+.form-field {
+  margin-bottom: var(--space-4);   /* Was 20px */
+}
+.required-mark { color: var(--color-danger); margin-left: 2px; }

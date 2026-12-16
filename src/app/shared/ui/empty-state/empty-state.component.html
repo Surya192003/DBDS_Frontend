@@ -1,0 +1,6 @@
+<div class="empty-state">
+  <i class="bi" [class]="icon" aria-hidden="true"></i>
+  <h4 *ngIf="title" class="empty-title">{{ title }}</h4>
+  <p *ngIf="message" class="empty-message">{{ message }}</p>
+  <ng-content></ng-content>
+</div>

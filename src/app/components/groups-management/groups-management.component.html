@@ -1,27 +1,54 @@
-<div class="groups-admin container-fluid">
+<div class="dashboard-wrapper">
+
   <!-- Page Header -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="d-flex justify-content-between align-items-center">
-        <h3 class="page-title mb-0">
-          <i class="bi bi-people accent me-2"></i>Student Groups Management
-        </h3>
-        <div class="btn-group">
-          <button class="btn-glass btn-sm" (click)="loadGroups()">
-            <i class="bi bi-arrow-clockwise"></i> Refresh
-          </button>
-          <button class="btn-glass btn-sm primary" (click)="openCreateGroupModal()">
-            <i class="bi bi-plus-circle"></i> Create New Group
-          </button>
-        </div>
-      </div>
-      <hr class="divider" />
-      <p class="text-muted">
-        Create student groups to organize classes. Add students to groups once, then create classes for entire groups.
-      </p>
-    </div>
+  <app-page-header
+    title="Student Groups Management"
+    icon="bi-people"
+    description="Create student groups to organize classes. Add students to groups once, then create classes for entire groups.">
+    <button class="btn-ghost btn-sm" (click)="loadGroups()">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+    <button class="btn btn-primary btn-sm" (click)="openCreateGroupModal()">
+      <i class="bi bi-plus-circle"></i> Create New Group
+    </button>
+  </app-page-header>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="dashboard-loading">
+    <app-spinner></app-spinner>
+    <p class="dashboard-loading__text">Loading groups...</p>
   </div>
 
+<<<<<<< HEAD
+  <!-- Empty -->
+  <app-card *ngIf="!loading && groups.length === 0" variant="glass">
+    <app-empty-state icon="bi-people"
+                     title="No Groups Yet"
+                     message="Create your first student group to organize classes">
+      <button class="btn btn-primary mt-3" (click)="openCreateGroupModal()">
+        <i class="bi bi-plus-circle me-1"></i> Create First Group
+      </button>
+    </app-empty-state>
+  </app-card>
+
+  <!-- Group cards grid -->
+  <div *ngIf="!loading && groups.length > 0" class="group-cards-grid">
+    <app-card *ngFor="let group of groups" variant="hover">
+      <div class="group-card-content">
+        <div class="group-card-header">
+          <div class="min-w-0">
+            <h3 class="group-name">
+              <i class="bi bi-collection"></i>
+              <span class="text-truncate-wrap">{{ group.group_name }}</span>
+            </h3>
+            <small class="muted-text">
+              Created by: {{ group.created_by_name || 'Admin' }}
+            </small>
+          </div>
+          <app-badge tone="primary">
+            {{ group.student_count || 0 }} <i class="bi bi-person ms-1"></i>
+          </app-badge>
+=======
   <!-- Loading State -->
   <div *ngIf="loading" class="text-center py-5">
     <div class="spinner-square mx-auto"></div>
@@ -57,28 +84,73 @@
           <span class="badge-sharp">
             {{group.student_count || 0}} <i class="bi bi-person ms-1"></i>
           </span>
+>>>>>>> origin/main
         </div>
 
-        <p class="card-text text-muted mb-3" *ngIf="group.description">
-          {{group.description | slice:0:100}}{{group.description.length > 100 ? '...' : ''}}
+        <p *ngIf="group.description" class="group-description">
+          {{ group.description | slice:0:100 }}{{ group.description.length > 100 ? '...' : '' }}
         </p>
-        <p class="card-text text-muted mb-3" *ngIf="!group.description">
+        <p *ngIf="!group.description" class="group-description muted-text">
           <i class="bi bi-info-circle me-1"></i>No description provided
         </p>
 
-        <div class="d-flex justify-content-between align-items-center mt-auto">
-          <small class="text-muted">
+        <div class="group-card-footer">
+          <small class="muted-text">
             <i class="bi bi-calendar me-1"></i>
-            {{group.created_at | date:'mediumDate'}}
+            {{ group.created_at | date:'mediumDate' }}
           </small>
+<<<<<<< HEAD
+          <button class="btn-ghost btn-sm" (click)="openGroupDetailsModal(group)">
+=======
           <button class="btn-glass btn-sm" (click)="$event.stopPropagation(); openGroupDetailsModal(group)">
+>>>>>>> origin/main
             <i class="bi bi-eye me-1"></i> View Details
           </button>
         </div>
       </div>
-    </div>
+    </app-card>
   </div>
 
+<<<<<<< HEAD
+  <!-- Create Group Modal -->
+  <app-modal
+    [open]="showCreateGroupModal"
+    title="Create New Student Group"
+    (closed)="closeCreateGroupModal()">
+
+    <form [formGroup]="groupForm" (ngSubmit)="createGroup()">
+      <app-form-field label="Group Name" forId="group-name" [required]="true">
+        <input id="group-name" type="text" class="sharp-input" formControlName="group_name"
+               placeholder="e.g., Beginner Level, Advanced Ballet, Kids Class"
+               [class.is-invalid]="groupForm.get('group_name')?.invalid && groupForm.get('group_name')?.touched">
+      </app-form-field>
+      <p *ngIf="groupForm.get('group_name')?.invalid && groupForm.get('group_name')?.touched"
+         class="form-error">Group name is required</p>
+
+      <app-form-field label="Description (Optional)" forId="group-desc">
+        <textarea id="group-desc" class="sharp-input" formControlName="description" rows="3"
+                  placeholder="Describe this group (e.g., 'Beginner students with 0-6 months experience')"></textarea>
+      </app-form-field>
+
+      <app-alert tone="info">
+        <small>
+          Create groups based on skill level, age group, or class type.<br>
+          You can add students after creation.
+        </small>
+      </app-alert>
+    </form>
+
+    <div modal-footer>
+      <button type="button" class="btn-ghost" (click)="closeCreateGroupModal()" [disabled]="creatingGroup">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-primary" (click)="createGroup()"
+              [disabled]="groupForm.invalid || creatingGroup">
+        <app-spinner *ngIf="creatingGroup" size="sm"></app-spinner>
+        <i *ngIf="!creatingGroup" class="bi bi-check-circle me-1"></i>
+        {{ creatingGroup ? 'Creating...' : 'Create Group' }}
+      </button>
+=======
   <!-- ========== CREATE GROUP MODAL ========== -->
   <div class="modal-overlay" *ngIf="showCreateModal" (click)="closeModalOnOverlay($event)">
     <div class="sharp-modal">
@@ -119,9 +191,97 @@
           </div>
         </form>
       </div>
+>>>>>>> origin/main
     </div>
-  </div>
+  </app-modal>
 
+<<<<<<< HEAD
+  <!-- Group Details Modal -->
+  <app-modal
+    [open]="showGroupDetailsModal"
+    size="lg"
+    [title]="selectedGroup?.group_name || ''"
+    (closed)="closeGroupDetailsModal()">
+
+    <!-- Group Info Panel -->
+    <app-card variant="glass" padding="md" class="mb-4">
+      <div class="details-grid">
+        <div class="min-w-0">
+          <h6 class="muted-text">Group Information</h6>
+          <p *ngIf="selectedGroup?.description" class="text-truncate-wrap">{{ selectedGroup.description }}</p>
+          <p *ngIf="!selectedGroup?.description" class="muted-text"><i>No description provided</i></p>
+          <div class="details-meta">
+            <small><i class="bi bi-person me-1"></i>Created by: {{ selectedGroup?.created_by_name || 'Admin' }}</small>
+            <small><i class="bi bi-calendar me-1"></i>Created: {{ selectedGroup?.created_at | date:'mediumDate' }}</small>
+          </div>
+        </div>
+        <div class="details-count">
+          <div class="display-4">{{ groupStudents.length }}</div>
+          <small class="muted-text">Students in Group</small>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Students Panel -->
+    <app-card padding="md">
+      <div class="panel-header">
+        <h6 class="mb-0"><i class="bi bi-people me-2"></i>Students in this Group</h6>
+        <button type="button" class="btn-ghost btn-sm" (click)="modalService.openModal('addStudentModal')">
+          <i class="bi bi-person-plus me-1"></i> Add Student
+        </button>
+      </div>
+
+      <app-empty-state *ngIf="groupStudents.length === 0"
+                       icon="bi-person-x"
+                       title="No Students Yet"
+                       message="Add students to this group to organize classes">
+        <button type="button" class="btn-ghost btn-sm mt-3" (click)="modalService.openModal('addStudentModal')">
+          <i class="bi bi-person-plus me-1"></i> Add First Student
+        </button>
+      </app-empty-state>
+
+      <div *ngIf="groupStudents.length > 0" class="table-responsive">
+        <table class="sharp-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Email</th>
+              <th>Added On</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let student of groupStudents">
+              <td>
+                <div class="user-avatar-cell">
+                  <div class="avatar-sm">{{ student.name?.charAt(0) || 'S' }}</div>
+                  <span class="fw-medium">{{ student.name }}</span>
+                </div>
+              </td>
+              <td>{{ student.email }}</td>
+              <td>
+                <small class="muted-text">
+                  {{ student.added_at ? (student.added_at | date:'shortDate') : 'Recently' }}
+                </small>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn-ghost btn-sm" (click)="removeStudentFromGroup(student.student_id)"
+                        title="Remove">
+                  <i class="bi bi-person-dash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </app-card>
+
+    <div modal-footer>
+      <button type="button" class="btn-ghost btn-sm" (click)="deleteGroup(selectedGroup?.id)">
+        <i class="bi bi-trash me-1"></i> Delete Group
+      </button>
+      <button type="button" class="btn-ghost" (click)="closeGroupDetailsModal()">Close</button>
+=======
   <!-- ========== GROUP DETAILS MODAL ========== -->
   <div class="modal-overlay" *ngIf="showDetailsModal" (click)="closeModalOnOverlay($event)">
     <div class="sharp-modal modal-lg">
@@ -204,9 +364,57 @@
         </button>
         <button type="button" class="btn-glass" (click)="closeGroupDetailsModal()">Close</button>
       </div>
+>>>>>>> origin/main
     </div>
-  </div>
+  </app-modal>
 
+<<<<<<< HEAD
+  <!-- Add Student Modal -->
+  <div class="modal fade" id="addStudentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content sharp-modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-person-plus me-2"></i>Add Student to Group
+          </h5>
+          <button type="button" class="btn-close-custom"
+                  (click)="modalService.closeModal('addStudentModal')">×</button>
+        </div>
+        <div class="modal-body">
+          <app-empty-state *ngIf="activeStudents.length === 0"
+                           icon="bi-people"
+                           title="No Students Available"
+                           message="All active students are already in this group or no students have registered yet.">
+          </app-empty-state>
+
+          <div *ngIf="activeStudents.length > 0">
+            <p class="muted-text mb-3">
+              Select a student to add to <strong>{{ selectedGroup?.group_name }}</strong>:
+            </p>
+            <app-alert *ngIf="groupStudents.length > 0" tone="warning" class="mb-3 d-block">
+              <small>{{ groupStudents.length }} students already in this group</small>
+            </app-alert>
+
+            <div class="list-group-custom">
+              <button type="button"
+                      *ngFor="let student of activeStudents"
+                      class="list-item"
+                      (click)="addStudentToGroup(student)"
+                      [disabled]="isStudentInGroup(student.student_id) || addingStudent"
+                      [class.disabled-item]="isStudentInGroup(student.student_id)">
+                <div class="text-start min-w-0">
+                  <div class="fw-medium text-truncate-wrap">{{ student.name }}</div>
+                  <small class="muted-text text-truncate-wrap d-block">{{ student.email }}</small>
+                </div>
+                <app-badge [tone]="isStudentInGroup(student.student_id) ? 'danger' : 'success'">
+                  {{ isStudentInGroup(student.student_id) ? 'Already Added' : 'Add' }}
+                </app-badge>
+              </button>
+            </div>
+
+            <div class="mt-3 muted-text">
+              <small>Showing {{ activeStudents.length }} active students</small>
+=======
   <!-- ========== ADD STUDENT MODAL ========== -->
   <div class="modal-overlay" *ngIf="showAddStudentModal" (click)="closeModalOnOverlay($event)">
     <div class="sharp-modal">
@@ -245,6 +453,7 @@
               <span *ngIf="!isStudentInGroup(student.student_id)" class="badge-sharp badge-active">
                 Add
               </span>
+>>>>>>> origin/main
             </div>
           </div>
 
@@ -252,11 +461,19 @@
             <small>Showing {{activeStudents.length}} active students</small>
           </div>
         </div>
+<<<<<<< HEAD
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" (click)="modalService.closeModal('addStudentModal')"
+                  [disabled]="addingStudent">Cancel</button>
+        </div>
+=======
       </div>
       <div class="modal-footer-sharp">
         <button type="button" class="btn-glass" (click)="closeAddStudentModal()">Cancel</button>
         <button type="button" class="btn-glass primary" disabled>Select a student above</button>
+>>>>>>> origin/main
       </div>
     </div>
   </div>
+
 </div>

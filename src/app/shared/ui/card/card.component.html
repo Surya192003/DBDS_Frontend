@@ -1,0 +1,8 @@
+<div class="ds-card"
+     [class.ds-card--glass]="variant === 'glass'"
+     [class.ds-card--hover]="variant === 'hover'"
+     [class.ds-card--sm]="padding === 'sm'"
+     [class.ds-card--lg]="padding === 'lg'"
+     [class.ds-card--flush]="padding === 'none'">
+  <ng-content></ng-content>
+</div>

@@ -1,3 +1,5 @@
+<<<<<<< HEAD
+=======
 /* ===== profile.component.css ===== */
 :host {
   /* Keep local sharp overrides – but use global variables where you want consistency */
@@ -14,15 +16,30 @@
   font-family: 'Courier New', Courier, monospace; /* your brutalist choice */
 }
 
+>>>>>>> origin/main
 .profile-grid {
   display: grid;
   grid-template-columns: 320px 1fr;
-  gap: 30px;
-  max-width: 1200px;
-  margin: 0 auto;
+  gap: var(--space-6);
+  align-items: start;
 }
 .full-width { grid-column: 1 / -1; }
+.side-panel { display: flex; flex-direction: column; gap: var(--space-6); }
+.main-panel { display: flex; flex-direction: column; gap: var(--space-6); }
 
+<<<<<<< HEAD
+@media (max-width: 992px) {
+  .profile-grid { grid-template-columns: 1fr; }
+}
+
+.profile-photo-container { display: flex; flex-direction: column; align-items: center; }
+.photo-frame {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--gradient-primary);
+=======
 /* ---- Sharp Card (brutalist overrides) ---- */
 .sharp-card {
   border: 4px solid var(--sharp-black);
@@ -53,11 +70,30 @@
   margin: 0 auto;
   overflow: hidden;
   background: var(--sharp-black);
+>>>>>>> origin/main
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: var(--shadow-md);
 }
 .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+<<<<<<< HEAD
+.placeholder-icon {
+  font-size: 3rem;
+  font-weight: var(--fw-black);
+  color: var(--color-text-inverse);
+}
+
+.role-display {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: var(--fw-black);
+  text-transform: uppercase;
+  font-size: var(--fs-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+=======
 .preview-img { filter: grayscale(1); opacity: 0.8; }
 .placeholder-icon {
   font-size: 5rem;
@@ -158,6 +194,7 @@
   padding: 10px;
   font-weight: 900;
   text-align: center;
+>>>>>>> origin/main
 }
 .metadata-row {
   display: flex;
@@ -171,6 +208,52 @@
   color: var(--sharp-black);
 }
 
+<<<<<<< HEAD
+.metadata-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+.meta-item label,
+.info-grid small {
+  display: block;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  color: var(--color-text-muted);
+  font-weight: var(--fw-bold);
+  margin-bottom: var(--space-1);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  border: var(--border-light);
+}
+
+.form-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+
+.btn-danger-outline {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 20px;
+  border: 2px solid var(--color-danger);
+  background: transparent;
+  color: var(--color-danger);
+  border-radius: var(--radius-button);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.btn-danger-outline:hover {
+  background: var(--color-danger-bg);
+=======
 /* ---- Spinner (brutalist square) ---- */
 .spinner-square {
   width: 40px;
@@ -187,4 +270,5 @@
   .profile-grid { grid-template-columns: 1fr; }
   .side-panel { order: 2; }
   .main-panel { order: 1; }
+>>>>>>> origin/main
 }

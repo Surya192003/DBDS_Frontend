@@ -1,0 +1,22 @@
+<div class="ds-modal-root" *ngIf="open">
+  <div class="ds-modal-backdrop" (click)="onBackdropClick()"></div>
+
+  <div class="ds-modal" role="dialog" aria-modal="true"
+       [class]="'ds-modal--' + size">
+    <header class="ds-modal-header" *ngIf="title">
+      <h3 class="ds-modal-title">{{ title }}</h3>
+      <button type="button" class="ds-modal-close"
+              (click)="closed.emit()" aria-label="Close">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <section class="ds-modal-body">
+      <ng-content></ng-content>
+    </section>
+
+    <footer class="ds-modal-footer">
+      <ng-content select="[modal-footer]"></ng-content>
+    </footer>
+  </div>
+</div>
