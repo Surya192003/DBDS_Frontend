@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "dayOffset": -20,
+    "instructor_id": 2,
+    "location": "Studio A",
+    "song_link": "https://example.com/songs/salsa-basics",
+    "student_ids": [1, 2, 3],
+    "class_name": "Beginner Salsa",
+    "class_category": "KIDS",
+    "class_time": "18:00:00",
+    "group_id": 1
+  },
+  {
+    "id": 2,
+    "dayOffset": -10,
+    "instructor_id": 3,
+    "location": "Studio B",
+    "song_link": null,
+    "student_ids": [1, 3],
+    "class_name": "Intermediate Bachata",
+    "class_category": "TEENS",
+    "class_time": "19:00:00",
+    "group_id": 1
+  },
+  {
+    "id": 3,
+    "dayOffset": -3,
+    "instructor_id": 2,
+    "location": "Studio A",
+    "song_link": null,
+    "student_ids": [2, 3],
+    "class_name": "Hip Hop Basics",
+    "class_category": "KIDS",
+    "class_time": "17:00:00",
+    "group_id": 1
+  },
+  {
+    "id": 4,
+    "dayOffset": 1,
+    "instructor_id": 2,
+    "location": "Studio A",
+    "song_link": "https://example.com/songs/salsa-week-2",
+    "student_ids": [1, 2, 3],
+    "class_name": "Beginner Salsa",
+    "class_category": "KIDS",
+    "class_time": "18:00:00",
+    "group_id": 1
+  },
+  {
+    "id": 5,
+    "dayOffset": 3,
+    "instructor_id": 3,
+    "location": "Main Hall",
+    "song_link": null,
+    "student_ids": [],
+    "class_name": "Waltz Workshop (no students yet)",
+    "class_category": "ADULTS",
+    "class_time": "20:00:00",
+    "group_id": 2
+  },
+  {
+    "id": 6,
+    "dayOffset": 7,
+    "instructor_id": 2,
+    "location": "Studio B",
+    "song_link": null,
+    "student_ids": [1, 2, 3],
+    "class_name": "Advanced Contemporary",
+    "class_category": "TEENS",
+    "class_time": "18:30:00",
+    "group_id": 1
+  },
+  {
+    "id": 7,
+    "dayOffset": -40,
+    "instructor_id": 3,
+    "location": "Studio B",
+    "song_link": null,
+    "student_ids": [1],
+    "class_name": "Bachata Foundations",
+    "class_category": "ADULTS",
+    "class_time": "19:00:00",
+    "group_id": 1
+  }
+]

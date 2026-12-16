@@ -1,0 +1,7 @@
+<div [class]="'alert alert-' + tone" role="alert">
+  <ng-content></ng-content>
+  <button *ngIf="dismissible" type="button" class="alert-close"
+          (click)="onDismiss()" aria-label="Dismiss">
+    <i class="bi bi-x-lg" aria-hidden="true"></i>
+  </button>
+</div>

@@ -13,13 +13,15 @@ export class GroupsManagementComponent implements OnInit {
   activeStudents: any[] = [];
   selectedGroup: any = null;
   groupStudents: any[] = [];
-  
-  loading: boolean = false;
-  creatingGroup: boolean = false;
-  addingStudent: boolean = false;
-  
+
+  loading = false;
+  creatingGroup = false;
+  addingStudent = false;
+
   groupForm: FormGroup;
-  
+  showCreateGroupModal = false;
+  showGroupDetailsModal = false;
+
   constructor(
     private apiService: ApiService,
     private fb: FormBuilder,
@@ -75,13 +77,14 @@ export class GroupsManagementComponent implements OnInit {
 
   openCreateGroupModal() {
     this.groupForm.reset();
-    this.modalService.openModal('createGroupModal');
+    this.showCreateGroupModal = true;
   }
 
   openGroupDetailsModal(group: any) {
     this.selectedGroup = group;
+    this.groupStudents = [];
     this.loadGroupDetails(group.id);
-    this.modalService.openModal('groupDetailsModal');
+    this.showGroupDetailsModal = true;
   }
 
   createGroup() {
@@ -153,14 +156,14 @@ export class GroupsManagementComponent implements OnInit {
   }
 
   closeGroupDetailsModal() {
-    this.modalService.closeModal('groupDetailsModal');
+    this.showGroupDetailsModal = false;
   }
 
   closeCreateGroupModal() {
-    this.modalService.closeModal('createGroupModal');
+    this.showCreateGroupModal = false;
   }
   isStudentInGroup(studentId: number): boolean {
-  return this.groupStudents.some(s => s.student_id === studentId);
-}
+    return this.groupStudents.some(s => s.student_id === studentId);
+  }
 
 }

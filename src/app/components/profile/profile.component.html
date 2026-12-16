@@ -1,131 +1,126 @@
 <div class="dashboard-wrapper">
-  <div *ngIf="loading" class="sharp-card center-content">
-    <div class="spinner-square"></div>
-    <p class="mt-3 fw-bold">INITIALIZING_PROFILE...</p>
+  <div *ngIf="loading" class="dashboard-loading">
+    <app-spinner></app-spinner>
+    <p class="dashboard-loading__text">INITIALIZING_PROFILE...</p>
   </div>
 
-  <div *ngIf="!loading && user" class="dashboard-grid">
-    
+  <div *ngIf="!loading && user" class="profile-grid">
+
     <div class="full-width">
-      <div *ngIf="errorMessage" class="msg-box error" (click)="clearMessages()">
-        {{errorMessage}} // CLICK_TO_DISMISS
-      </div>
-      <div *ngIf="successMessage" class="msg-box success" (click)="clearMessages()">
-        {{successMessage}} // SYSTEM_SYNC_OK
-      </div>
+      <app-alert *ngIf="errorMessage" tone="danger" [dismissible]="true" (dismissed)="clearMessages()">
+        {{ errorMessage }} // CLICK_TO_DISMISS
+      </app-alert>
+      <app-alert *ngIf="successMessage" tone="success" [dismissible]="true" (dismissed)="clearMessages()">
+        {{ successMessage }} // SYSTEM_SYNC_OK
+      </app-alert>
     </div>
 
     <div class="side-panel">
-      <div class="sharp-card mb-4 text-center">
+      <app-card>
         <div class="profile-photo-container">
           <div class="photo-frame">
             <img *ngIf="user.photo_url && !previewUrl" [src]="user.photo_url" alt="Profile">
             <img *ngIf="previewUrl" [src]="previewUrl" alt="Preview" class="preview-img">
             <div *ngIf="!user.photo_url && !previewUrl" class="placeholder-icon">
-              {{user.name?.charAt(0)}}
+              {{ user.name?.charAt(0) }}
             </div>
           </div>
 
           <div class="upload-controls mt-3">
             <input type="file" id="photoInput" accept="image/*" (change)="onFileSelected($event)" hidden>
-            
             <div class="d-grid gap-2">
-              <button class="btn-sharp-outline" onclick="document.getElementById('photoInput').click()">
+              <button class="btn-outline" onclick="document.getElementById('photoInput').click()">
                 SELECT_IMAGE
               </button>
-              
-              <button *ngIf="user.photo_url && !previewUrl" class="btn-danger-outline" (click)="deletePhoto()">
+              <button *ngIf="user.photo_url && !previewUrl"
+                      class="btn-danger-outline" (click)="deletePhoto()">
                 DELETE_CURRENT
               </button>
             </div>
           </div>
 
-          <div *ngIf="previewUrl" class="preview-actions mt-3">
-            <p class="small-label">CONFIRM_UPLOAD?</p>
+          <div *ngIf="previewUrl" class="mt-3">
+            <p class="muted-text small">CONFIRM_UPLOAD?</p>
             <div class="d-flex gap-2">
-              <button class="btn-sharp w-100" (click)="uploadPhoto()" [disabled]="uploading">
-                {{uploading ? 'SYNCING...' : 'UPLOAD'}}
+              <button class="btn btn-primary flex-grow-1" (click)="uploadPhoto()" [disabled]="uploading">
+                <app-spinner *ngIf="uploading" size="sm"></app-spinner>
+                {{ uploading ? 'SYNCING...' : 'UPLOAD' }}
               </button>
-              <button class="btn-sharp-outline" (click)="selectedFile = null; previewUrl = null">✕</button>
+              <button class="btn-outline" (click)="selectedFile = null; previewUrl = null">✕</button>
             </div>
           </div>
         </div>
-      </div>
+      </app-card>
 
-      <div class="sharp-card">
-        <label class="section-label">ACCESS_LEVEL</label>
+      <app-card>
+        <span class="section-label">ACCESS_LEVEL</span>
         <div class="role-display" [attr.data-role]="user.role">
-          {{getRoleName() | uppercase}}
+          {{ getRoleName() | uppercase }}
         </div>
-        <div class="status-tag mt-2" *ngIf="user.is_active">ACCOUNT_ACTIVE</div>
-      </div>
+        <app-badge *ngIf="user.is_active" tone="success" class="mt-2">ACCOUNT_ACTIVE</app-badge>
+      </app-card>
     </div>
 
     <div class="main-panel">
-      <div class="sharp-card">
-        <div class="card-header-sharp">
-          <h2 class="title-text">PROFILE_DATA // {{user.id}}</h2>
-        </div>
+      <app-card>
+        <h2 class="title-text">PROFILE_DATA // {{ user.id }}</h2>
 
         <form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="profile-form">
           <div class="input-stack">
-            <div class="field">
-              <label>LEGAL_NAME</label>
-              <input type="text" formControlName="name" class="sharp-input" 
+            <app-form-field label="LEGAL_NAME" forId="prof-name">
+              <input id="prof-name" type="text" formControlName="name" class="sharp-input"
                      [class.is-invalid]="profileForm.get('name')?.invalid && profileForm.get('name')?.touched">
-            </div>
+            </app-form-field>
 
-            <div class="field">
-              <label>EMAIL_ADDRESS</label>
-              <input type="email" formControlName="email" class="sharp-input"
+            <app-form-field label="EMAIL_ADDRESS" forId="prof-email">
+              <input id="prof-email" type="email" formControlName="email" class="sharp-input"
                      [class.is-invalid]="profileForm.get('email')?.invalid && profileForm.get('email')?.touched">
-            </div>
+            </app-form-field>
           </div>
 
           <div class="metadata-row mt-4">
             <div class="meta-item">
               <label>MEMBER_SINCE</label>
-              <div class="static-val">{{user.created_at | date:'mediumDate' | uppercase}}</div>
+              <div class="static-val">{{ user.created_at | date:'mediumDate' | uppercase }}</div>
             </div>
             <div class="meta-item">
               <label>LAST_SYNC</label>
-              <div class="static-val">{{user.updated_at | date:'short' | uppercase}}</div>
+              <div class="static-val">{{ user.updated_at | date:'short' | uppercase }}</div>
             </div>
           </div>
 
           <div *ngIf="user.role === 'INSTRUCTOR' || user.role === 'STUDENT'" class="role-module mt-4">
-            <label class="section-label">CORE_PROTOCOL_INFO</label>
+            <span class="section-label">CORE_PROTOCOL_INFO</span>
             <div class="info-grid">
               <div *ngIf="user.instructor_id">
-                <small>INSTRUCTOR_ID</small>
-                <div class="fw-bold">#{{user.instructor_id}}</div>
+                <small class="muted-text">INSTRUCTOR_ID</small>
+                <div class="fw-bold">#{{ user.instructor_id }}</div>
               </div>
               <div *ngIf="user.pay_per_class">
-                <small>PAY_RATE</small>
-                <div class="fw-bold">${{user.pay_per_class}} / CLASS</div>
+                <small class="muted-text">PAY_RATE</small>
+                <div class="fw-bold">${{ user.pay_per_class }} / CLASS</div>
               </div>
               <div *ngIf="user.student_id">
-                <small>STUDENT_ID</small>
-                <div class="fw-bold">#{{user.student_id}}</div>
+                <small class="muted-text">STUDENT_ID</small>
+                <div class="fw-bold">#{{ user.student_id }}</div>
               </div>
             </div>
           </div>
 
           <div class="form-actions mt-4">
-            <button type="submit" class="btn-sharp" [disabled]="profileForm.invalid || updating">
-              {{updating ? 'WRITING_TO_DISK...' : 'UPDATE_PROFILE_DATA'}}
+            <button type="submit" class="btn btn-primary" [disabled]="profileForm.invalid || updating">
+              <app-spinner *ngIf="updating" size="sm"></app-spinner>
+              {{ updating ? 'WRITING_TO_DISK...' : 'UPDATE_PROFILE_DATA' }}
             </button>
-            <button type="button" class="btn-sharp-outline" (click)="loadUserProfile()">
-              REFRESH
-            </button>
+            <button type="button" class="btn-outline" (click)="loadUserProfile()">REFRESH</button>
           </div>
         </form>
-      </div>
+      </app-card>
 
-      <div class="sharp-card mt-4 security-notice">
-        <label class="section-label"><i class="bi bi-shield-lock me-2"></i>SECURITY_PROTOCOL</label>
+      <app-card>
+        <span class="section-label"><i class="bi bi-shield-lock me-2"></i>SECURITY_PROTOCOL</span>
         <p class="mb-0">PASSWORD_ENCRYPTION_MANAGED_BY_ADMIN. CONTACT_SUPPORT_FOR_CREDENTIAL_RESET.</p>
-      </div>
+      </app-card>
     </div>
 
   </div>

@@ -1,0 +1,9 @@
+{
+  "academy_name": "DBDS Dance Academy",
+  "contact_email": "info@dbds.test",
+  "currency": "EUR",
+  "default_pay_per_class": 35,
+  "allow_student_self_registration": true,
+  "start": "2026-01-01",
+  "end": "2027-12-31"
+}

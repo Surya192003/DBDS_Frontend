@@ -23,33 +23,33 @@ export class InstructorDashboardComponent implements OnInit, OnDestroy {
   posts: any[] = [];
   registeredAnnouncements: any[] = [];
   selectedClass: any = null;
-  songLink: string = '';
+  songLink = '';
   currentUser: any;
 
   // Filters
-  instructorFilter: string = '';
-  groupFilter: string = '';
+  instructorFilter = '';
+  groupFilter = '';
   filteredClasses: any[] = [];
 
   // Statistics
-  totalClasses: number = 0;
-  completedClasses: number = 0;
-  upcomingClasses: number = 0;
-  totalStudents: number = 0;
-  attendanceRate: number = 0;
+  totalClasses = 0;
+  completedClasses = 0;
+  upcomingClasses = 0;
+  totalStudents = 0;
+  attendanceRate = 0;
   
 academicYearRange = { start: '', end: '' };
 
   // Attendance form
   attendanceForm: FormGroup = new FormGroup({});
-  markingAttendance: boolean = false;
-  loading: boolean = false;
-  loadingStudents: boolean = false;
+  markingAttendance = false;
+  loading = false;
+  loadingStudents = false;
   Math = Math;
-  announcementPage: number = 1;
-  pageSize: number = 5;
-  classPage: number = 1;
-  classPageSize: number = 6;
+  announcementPage = 1;
+  pageSize = 5;
+  classPage = 1;
+  classPageSize = 6;
   private subscriptions: Subscription[] = [];
 
   tagStatusMap: { [classId: number]: { tagged_in: boolean, tagged_out: boolean } } = {};
@@ -121,6 +121,14 @@ academicYearRange = { start: '', end: '' };
       error: (err) => console.error('Error loading my registrations', err)
     });
   }
+
+  getStatusTone(dateStr: string): 'success' | 'warning' | 'danger' | 'primary' {
+  const d = new Date(dateStr);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (d.toDateString() === today.toDateString()) return 'warning';   // today → amber
+  return d < today ? 'success' : 'primary';                          // past → green, future → teal
+}
 
   registerForAnnouncement(id: number) {
   // For now, free registration – pass empty payment data

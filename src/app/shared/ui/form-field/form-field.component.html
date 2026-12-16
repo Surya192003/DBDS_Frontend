@@ -1,0 +1,11 @@
+<div class="form-field">
+  <label class="form-label" [attr.for]="forId || null">
+    {{ label }}
+    <span *ngIf="required" class="required-mark" aria-hidden="true">*</span>
+  </label>
+
+  <ng-content></ng-content>
+
+  <p *ngIf="error" class="form-error">{{ error }}</p>
+  <p *ngIf="!error && hint" class="form-hint">{{ hint }}</p>
+</div>

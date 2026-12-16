@@ -1,0 +1,10 @@
+<div class="auth-wrapper">
+  <div class="auth-card" [style.max-width.px]="cardWidth">
+    <header class="auth-header" *ngIf="title || subtitle">
+      <h1 class="title-text" *ngIf="title">{{ title }}</h1>
+      <p class="tagline" *ngIf="subtitle">{{ subtitle }}</p>
+    </header>
+
+    <ng-content></ng-content>
+  </div>
+</div>

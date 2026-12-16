@@ -1,225 +1,233 @@
 <div class="dashboard-wrapper">
-  <!-- Loading -->
-  <div class="loading-overlay" *ngIf="loadingInitial">
-    <p>Loading dashboard…</p>
+  <div class="dashboard-loading" *ngIf="loadingInitial">
+    <app-spinner></app-spinner>
+    <p class="dashboard-loading__text">Loading dashboard…</p>
   </div>
 
-  <div class="dashboard-shell" *ngIf="!loadingInitial">
-    <!-- User Area -->
-    <div class="user-area glass-panel" *ngIf="user">
-      <div class="profile-summary">
-        <div class="profile-photo" (click)="openEditProfileModal()">
-          <img *ngIf="user?.photo_url" [src]="getFullImageUrl(user.photo_url)" alt="Profile photo">
-          <div *ngIf="!user?.photo_url" class="profile-placeholder">{{ user?.name?.charAt(0) }}</div>
-        </div>
-        <div class="profile-info">
-          <div class="info-line">ID: 00{{ user?.id }}</div>
-          <div class="info-line profile-name">{{ user?.name | uppercase }}</div>
-          <div class="role-badge">{{ user?.role }}</div>
-        </div>
-        <button class="btn-sharp" (click)="openEditProfileModal()">EDIT PROFILE</button>
-      </div>
-      <div class="portal-buttons">
-        <a *ngIf="user?.role === 'ADMIN'" routerLink="/admin" class="btn-sharp">ADMIN</a>
-        <a *ngIf="user?.role === 'INSTRUCTOR'" routerLink="/instructor" class="btn-sharp">INSTRUCTOR</a>
-        <a *ngIf="user?.role === 'STUDENT'" routerLink="/student" class="btn-sharp">STUDENT</a>
-      </div>
-    </div>
+  <div class="dashboard-content" *ngIf="!loadingInitial">
 
-    <!-- Hero -->
-    <div class="hero-section glass-panel" [@fadeSlide]>
+    <!-- User area -->
+    <app-card class="dashboard-card-section" *ngIf="user">
+      <div class="user-area-grid">
+        <div class="profile-summary">
+          <div class="profile-photo" role="button" tabindex="0" (click)="openEditProfileModal()"
+            (keydown.enter)="openEditProfileModal()" (keydown.space)="openEditProfileModal(); $event.preventDefault()"
+            aria-label="Edit profile photo">
+            <img *ngIf="user?.photo_url" ...>
+            <div *ngIf="!user?.photo_url" class="profile-placeholder">...</div>
+          </div>
+          <div class="profile-info">
+            <div class="info-line muted-text">ID: 00{{ user?.id }}</div>
+            <div class="profile-name">{{ user?.name | uppercase }}</div>
+            <app-badge tone="primary">{{ user?.role }}</app-badge>
+          </div>
+          <button class="btn btn-primary" (click)="openEditProfileModal()">EDIT PROFILE</button>
+        </div>
+        <div class="portal-buttons">
+          <a *ngIf="user?.role === 'ADMIN'" routerLink="/admin" class="btn btn-primary">ADMIN PORTAL</a>
+          <a *ngIf="user?.role === 'INSTRUCTOR'" routerLink="/instructor" class="btn btn-primary">INSTRUCTOR PORTAL</a>
+          <a *ngIf="user?.role === 'STUDENT'" routerLink="/student" class="btn btn-primary">STUDENT PORTAL</a>
+        </div>
+      </div>
+    </app-card>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
       <div class="hero-content">
         <span class="eyebrow">Premium Dance Academy</span>
         <h1 class="school-name">DHARMENDRA BOLLYWOOD DANCE SCHOOL</h1>
         <p class="hero-tagline">DANCE • FITNESS • CULTURE • IRELAND</p>
         <div class="hero-buttons" *ngIf="!user">
-          <a routerLink="/register" class="btn-sharp-large">JOIN NOW</a>
-          <a routerLink="/login" class="btn-sharp-large outline">LOGIN</a>
+          <a routerLink="/register" class="btn btn-primary btn-lg">JOIN NOW</a>
+          <a routerLink="/login" class="btn btn-outline btn-lg">LOGIN</a>
         </div>
-        <div class="herof-greeting" *ngIf="user">
-          <p>Welcome back, <strong>{{ user.name }}</strong>!</p>
-        </div>
+        <p class="hero-greeting" *ngIf="user">
+          Welcome back, <strong>{{ user.name }}</strong>!
+        </p>
       </div>
       <div class="hero-visual">
-        <img src="/assets/images/DBDS.png" alt="" class="floating-dancer">
+        <img src="/assets/images/DBDS.png" alt="DBDS Dancer" class="floating-dancer">
       </div>
     </div>
 
     <!-- Announcements -->
-    <div class="announcements-section glass-panel">
-      <div class="section-header">
-        <h2 class="section-label" style="margin:0 0 20px;font-weight:800;">Latest Announcements</h2>
+    <app-card class="dashboard-card-section">
+      <div class="section-header-row">
+        <span class="section-label">Latest Announcements</span>
         <div class="category-filters">
-          <button *ngFor="let cat of categories" (click)="filterAnnouncements(cat)"
-            [class.active]="selectedCategory === cat" class="btn-sharp-small outline">
+          <button *ngFor="let cat of categories" (click)="filterAnnouncements(cat)" class="btn-outline btn-sm"
+            [class.active-filter]="selectedCategory === cat">
             {{ cat }}
           </button>
         </div>
       </div>
-      <div class="announcement-grid" [@cardEnter]="filteredAnnouncements.length">
-        <div *ngFor="let ann of filteredAnnouncements" class="announcement-card glass-card">
-          <div class="media-preview">
-            <img *ngIf="ann.media_type === 'IMAGE'" [src]="ann.fullImageUrl" [alt]="ann.title" />
 
+      <div class="announcement-grid" *ngIf="filteredAnnouncements.length > 0">
+        <app-card *ngFor="let ann of filteredAnnouncements" padding="sm" variant="hover" class="announcement-card">
+
+          <div class="announcement-media">
+            <img *ngIf="ann.media_type === 'IMAGE'" [src]="ann.fullImageUrl" [alt]="ann.title" loading="lazy">
             <iframe *ngIf="ann.media_type === 'VIDEO'" [src]="ann.safeVideoUrl" frameborder="0" allowfullscreen
-              loading="lazy" title="Announcement video"></iframe>
+              loading="lazy" title="Announcement video">
+            </iframe>
           </div>
+
           <div class="announcement-content">
-            <span class="category-badge">{{ ann.category }}</span>
-            <h4>{{ ann.title }}</h4>
-            <p>{{ ann.description }}</p>
+            <app-badge tone="primary">{{ ann.category }}</app-badge>
+            <h4 class="announcement-title">{{ ann.title }}</h4>
+            <p class="announcement-desc">{{ ann.description }}</p>
+
             <div class="event-datetime" *ngIf="ann.event_date">
-              📅 {{ ann.event_date | date:'mediumDate' }}
-              <span *ngIf="ann.event_start_time"> • {{ formatTime(ann.event_start_time) }}</span>
+              <i class="bi bi-calendar-event"></i>
+              {{ ann.event_date | date:'mediumDate' }}
+              <span *ngIf="ann.event_start_time"> · {{ formatTime(ann.event_start_time) }}</span>
             </div>
+
             <div *ngIf="ann.registration_enabled" class="register-area">
-              <button *ngIf="!ann.user_registered && user" class="btn-sharp-small"
-                (click)="registerForAnnouncement(ann.id)">REGISTER</button>
-              <span *ngIf="ann.user_registered" class="registered-badge">REGISTERED</span>
-              <span *ngIf="ann.registration_type === 'PAID'" class="price-badge">€{{ ann.price }}</span>
-              <a *ngIf="!user" routerLink="/login" class="login-link">Login to register</a>
+              <button *ngIf="!ann.user_registered && user" class="btn btn-primary btn-sm"
+                (click)="registerForAnnouncement(ann.id)">
+                REGISTER
+              </button>
+              <app-badge *ngIf="ann.user_registered" tone="success">REGISTERED</app-badge>
+              <app-badge *ngIf="ann.registration_type === 'PAID'" tone="warning">€{{ ann.price }}</app-badge>
+              <a *ngIf="!user" routerLink="/login" class="link-text">Login to register</a>
             </div>
           </div>
-        </div>
-        <div *ngIf="filteredAnnouncements.length === 0" class="empty-state">No announcements yet</div>
+        </app-card>
       </div>
-    </div>
+
+      <app-empty-state *ngIf="filteredAnnouncements.length === 0" icon="bi-megaphone"
+        [title]="'No ' + selectedCategory.toLowerCase() + ' yet'"
+        message="Check back soon, or try a different category.">
+      </app-empty-state>
+    </app-card>
 
     <!-- Posts Feed -->
-    <div class="posts-section glass-panel">
-      <h2 class="section-label" style="margin-bottom:20px;font-weight:800;">Community Videos</h2>
-      <div class="posts-feed">
-        <div *ngFor="let post of posts" class="post-card glass-card">
-          <div class="video-wrapper">
-            <iframe [src]="post.safeVideoUrl" frameborder="0" allowfullscreen loading="lazy"
-              title="Dance video"></iframe>
+    <app-card class="dashboard-card-section">
+      <span class="section-label">Community Videos</span>
+      <div class="posts-feed" *ngIf="posts.length > 0">
+        <app-card *ngFor="let post of posts" padding="sm" variant="hover" class="post-card">
+
+          <div class="video-container">
+            <iframe [src]="post.safeVideoUrl" frameborder="0" allowfullscreen loading="lazy" title="Dance video">
+            </iframe>
           </div>
-          <h4>{{ post.title }}</h4>
-          <p>{{ post.description }}</p>
+          <h4 class="post-title">{{ post.title }}</h4>
+          <p class="post-desc">{{ post.description }}</p>
           <div class="post-meta">
             <span>{{ post.created_at | date:'dd.MM.yy' }}</span>
             <span>{{ post.author_name }}</span>
           </div>
-        </div>
-        <div *ngIf="posts.length === 0" class="empty-state">No videos yet. Check back soon!</div>
+        </app-card>
       </div>
-    </div>
+      <app-empty-state *ngIf="posts.length === 0" icon="bi-camera-video" message="No videos yet. Check back soon!">
+      </app-empty-state>
+    </app-card>
 
     <!-- Footer -->
-    <div class="footer-contact glass-panel">
+    <div class="footer-contact">
       <p>+353 89 468 5565 · INFO@DBDS.IE · DUBLIN, IRELAND</p>
     </div>
   </div>
 </div>
 
 <!-- Payment Details Modal -->
-<div class="modal-overlay" *ngIf="showPaymentModal" (click)="closePaymentModalOnOverlay($event)">
-  <div class="sharp-modal glass-panel" [@modalEnter]>
+<div class="modal-overlay" *ngIf="showPaymentModal" (click)="closePaymentModalOnOverlay($event)" role="presentation">
+  <div class="sharp-modal">
     <div class="modal-header-sharp">
       <h3>Payment Details</h3>
       <button class="modal-close" (click)="closePaymentModal()">×</button>
     </div>
     <div class="modal-body-sharp">
-      <div class="form-row-sharp">
-        <label>Amount</label>
-        <input type="text" class="sharp-input" [value]="'€' + (selectedAnnouncement?.price || 0)" disabled />
-      </div>
-      <div class="form-row-sharp">
-        <label>Transaction ID *</label>
-        <input type="text" class="sharp-input" [(ngModel)]="paymentDetails.transaction_id" placeholder="e.g., TID123456" />
-      </div>
-      <div class="form-row-sharp">
-        <label>Payment Date *</label>
-        <input type="date" class="sharp-input" [(ngModel)]="paymentDetails.payment_date" />
-      </div>
-      <div class="form-row-sharp">
-        <label>Payment Time *</label>
-        <input type="time" class="sharp-input" [(ngModel)]="paymentDetails.payment_time" />
-      </div>
-      <div class="form-row-sharp">
-        <label>Payment Type *</label>
-        <select class="sharp-input" [(ngModel)]="paymentDetails.payment_type">
+      <app-form-field label="Amount" forId="pay-amount">
+        <input id="pay-amount" type="text" class="sharp-input" [value]="'€' + (selectedAnnouncement?.price || 0)"
+          disabled>
+      </app-form-field>
+      <app-form-field label="Transaction ID" forId="pay-tid" [required]="true">
+        <input id="pay-tid" type="text" class="sharp-input" [(ngModel)]="paymentDetails.transaction_id"
+          placeholder="e.g., TID123456">
+      </app-form-field>
+      <app-form-field label="Payment Date" forId="pay-date" [required]="true">
+        <input id="pay-date" type="date" class="sharp-input" [(ngModel)]="paymentDetails.payment_date">
+      </app-form-field>
+      <app-form-field label="Payment Time" forId="pay-time" [required]="true">
+        <input id="pay-time" type="time" class="sharp-input" [(ngModel)]="paymentDetails.payment_time">
+      </app-form-field>
+      <app-form-field label="Payment Type" forId="pay-type" [required]="true">
+        <select id="pay-type" class="sharp-input" [(ngModel)]="paymentDetails.payment_type">
           <option value="">Select type...</option>
           <option value="bank_transfer">Bank Transfer</option>
           <option value="cash">Cash</option>
-          <option value="online">Online (Revolute)</option>
+          <option value="online">Online (Revolut)</option>
         </select>
-      </div>
+      </app-form-field>
     </div>
     <div class="modal-footer-sharp">
-      <button type="button" class="btn-sharp outline" (click)="closePaymentModal()">Cancel</button>
-      <button type="submit" class="btn-sharp" (click)="submitPaymentAndRegister()">Submit &amp; Register</button>
+      <button type="button" class="btn btn-outline" (click)="closePaymentModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="submitPaymentAndRegister()">Submit &amp; Register</button>
     </div>
   </div>
 </div>
 
 <!-- Edit Profile Modal -->
-<div class="modal-overlay" *ngIf="showEditModal" (click)="closeModalOnOverlay($event)" [@modalEnter]>
-  <div class="sharp-modal glass-panel">
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeModalOnOverlay($event)">
+  <div class="sharp-modal">
     <div class="modal-header-sharp">
       <h3>Edit Profile // {{ user?.name | uppercase }}</h3>
       <button class="modal-close" (click)="closeEditModal()">×</button>
     </div>
     <form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="modal-body-sharp">
-      <!-- photo upload (unchanged) -->
       <div class="photo-upload-section">
         <div class="current-photo">
-          <img *ngIf="previewUrl || user?.photo_url" [src]="previewUrl || getFullImageUrl(user?.photo_url)" alt="Profile">
-          <div *ngIf="!previewUrl && !user?.photo_url" class="photo-placeholder">{{ user?.name?.charAt(0) }}</div>
+          <img *ngIf="previewUrl || user?.photo_url" [src]="previewUrl || getFullImageUrl(user?.photo_url)"
+            alt="Profile">
+          <div *ngIf="!previewUrl && !user?.photo_url" class="photo-placeholder">
+            {{ user?.name?.charAt(0) }}
+          </div>
         </div>
         <div class="photo-actions">
           <input type="file" #fileInput accept="image/*" (change)="onFileSelected($event)" style="display:none">
-          <button type="button" class="btn-sharp-small" (click)="fileInput.click()">UPLOAD</button>
-          <button type="button" class="btn-sharp-small" style="background: #ccc; color: #333;" (click)="deletePhoto()" *ngIf="user?.photo_url">REMOVE</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="fileInput.click()">UPLOAD</button>
+          <button type="button" class="btn-ghost btn-sm" (click)="deletePhoto()" *ngIf="user?.photo_url">REMOVE</button>
         </div>
         <div *ngIf="uploadMessage" class="upload-message">{{ uploadMessage }}</div>
       </div>
 
-      <!-- Profile fields -->
-      <div class="form-row-sharp">
-        <label>Full Name</label>
-        <input type="text" formControlName="name" class="sharp-input">
-      </div>
-      <div class="form-row-sharp">
-        <label>Email</label>
-        <input type="email" formControlName="email" class="sharp-input">
-      </div>
-      <div class="form-row-sharp">
-        <label>Phone</label>
-        <input type="text" formControlName="phone" class="sharp-input">
-      </div>
-      <div class="form-row-sharp">
-        <label>Address</label>
-        <textarea formControlName="address" class="sharp-input" rows="2"></textarea>
-      </div>
+      <app-form-field label="Full Name" forId="edit-name">
+        <input id="edit-name" type="text" formControlName="name" class="sharp-input">
+      </app-form-field>
+      <app-form-field label="Email" forId="edit-email">
+        <input id="edit-email" type="email" formControlName="email" class="sharp-input">
+      </app-form-field>
+      <app-form-field label="Phone" forId="edit-phone">
+        <input id="edit-phone" type="text" formControlName="phone" class="sharp-input">
+      </app-form-field>
+      <app-form-field label="Address" forId="edit-address">
+        <textarea id="edit-address" formControlName="address" class="sharp-input" rows="2"></textarea>
+      </app-form-field>
 
-      <!-- Change Password toggle -->
-      <div class="form-row-sharp">
-        <button type="button" class="btn-sharp-small outline" (click)="togglePasswordChange()">
-          {{ showPasswordFields ? 'Cancel Password Change' : 'Change Password' }}
-        </button>
-      </div>
+      <button type="button" class="btn-outline btn-sm password-toggle-btn" (click)="togglePasswordChange()">
+        {{ showPasswordFields ? 'Cancel Password Change' : 'Change Password' }}
+      </button>
 
-      <!-- Password fields (conditionally shown) -->
       <ng-container *ngIf="showPasswordFields">
-        <div class="form-row-sharp">
-          <label>Current Password</label>
-          <input type="password" formControlName="currentPassword" class="sharp-input" placeholder="••••••••">
-        </div>
-        <div class="form-row-sharp">
-          <label>New Password</label>
-          <input type="password" formControlName="newPassword" class="sharp-input" placeholder="••••••••">
-          <small class="text-muted">At least 8 characters, 1 uppercase &amp; 1 number</small>
-        </div>
-        <div class="form-row-sharp">
-          <label>Confirm New Password</label>
-          <input type="password" formControlName="confirmPassword" class="sharp-input" placeholder="••••••••">
-        </div>
+        <app-form-field label="Current Password" forId="edit-cur">
+          <input id="edit-cur" type="password" formControlName="currentPassword" class="sharp-input"
+            placeholder="••••••••">
+        </app-form-field>
+        <app-form-field label="New Password" forId="edit-new">
+          <input id="edit-new" type="password" formControlName="newPassword" class="sharp-input" placeholder="••••••••">
+        </app-form-field>
+        <p class="form-hint">At least 8 characters, 1 uppercase &amp; 1 number</p>
+        <app-form-field label="Confirm New Password" forId="edit-conf">
+          <input id="edit-conf" type="password" formControlName="confirmPassword" class="sharp-input"
+            placeholder="••••••••">
+        </app-form-field>
       </ng-container>
 
       <div class="modal-footer-sharp">
-        <button type="button" class="btn-sharp outline" (click)="closeEditModal()">Cancel</button>
-        <button type="submit" class="btn-sharp" [disabled]="isSubmitting">Save Changes</button>
+        <button type="button" class="btn btn-outline" (click)="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">Save Changes</button>
       </div>
     </form>
   </div>

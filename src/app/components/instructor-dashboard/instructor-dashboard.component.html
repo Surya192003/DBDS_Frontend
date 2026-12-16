@@ -1,396 +1,450 @@
-<div class="dashboard-wrapper fade-in" [@fadeStagger]>
-  <header class="dashboard-header mb-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end">
-      <div>
-        <h1 class="title-text">INSTRUCTOR_PORTAL</h1>
-        <p class="tagline">DBDS_IRELAND // ACCESS_LEVEL: {{currentUser?.role}}</p>
-      </div>
-      <button class="btn-sharp-outline mt-3 mt-md-0" (click)="loadDashboardData()">
-        <span class="d-none d-md-inline"> REFRESH_SYSTEM</span> 🔄
+<div class="dashboard-wrapper">
+
+  <!-- ============ WELCOME BAND (matches admin) ============ -->
+  <header class="welcome-band">
+    <div class="welcome-text">
+      <h1 class="welcome-title">Instructor Portal</h1>
+      <p class="welcome-subtitle">
+        DBDS Ireland · Access level: {{ currentUser?.role }}
+      </p>
+    </div>
+    <div class="welcome-actions">
+      <button class="btn-ghost btn-sm" (click)="loadDashboardData()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
       </button>
     </div>
   </header>
 
-  <!-- Summary Cards -->
-  <section class="summary-grid mb-5">
-    <div class="summary-card color-blue">
-      <label>TOTAL_CLASSES</label>
-      <div class="value">{{totalClasses}}</div>
-    </div>
-    <div class="summary-card color-green">
-      <label>COMPLETED</label>
-      <div class="value">{{completedClasses}}</div>
-    </div>
-    <div class="summary-card color-yellow">
-      <label>UPCOMING</label>
-      <div class="value">{{upcomingClasses}}</div>
-    </div>
-    <div class="summary-card color-red">
-      <label>TOTAL_STUDENTS</label>
-      <div class="value">{{totalStudents}}</div>
+  <!-- ============ STAT CARDS ============ -->
+  <section class="dashboard-section stats-row">
+    <div class="summary-grid">
+      <app-stat-card label="Total Classes" [value]="totalClasses" tone="primary"
+        icon="bi-calendar-check"></app-stat-card>
+      <app-stat-card label="Completed" [value]="completedClasses" tone="success"
+        icon="bi-check2-circle"></app-stat-card>
+      <app-stat-card label="Upcoming" [value]="upcomingClasses" tone="warning"
+        icon="bi-hourglass-split"></app-stat-card>
+      <app-stat-card label="Total Students" [value]="totalStudents" tone="info" icon="bi-people"></app-stat-card>
     </div>
   </section>
 
-  <section class="mb-5">
-    <label class="section-label">ASSIGNED_CLASSES_MANIFEST</label>
-    <div class="sharp-card">
-      <!-- Loading spinner -->
-      <div *ngIf="loading" class="text-center py-5">
-        <div class="spinner-square"></div>
-        <p class="fw-bold mt-3">SYNCING_DATA...</p>
-      </div>
-
-      <!-- Filter bar (always visible when not loading) -->
-      <div *ngIf="!loading" class="filter-bar">
-        <div class="filter-field">
-          <label class="filter-label"><i class="bi bi-people me-1"></i> Group</label>
-          <select class="sharp-input filter-select" [(ngModel)]="groupFilter" (change)="applyClassFilters()">
-            <option value="">All Groups</option>
-            <option *ngFor="let grp of uniqueGroups" [value]="grp">{{ grp }}</option>
-          </select>
-        </div>
-        <button class="btn-glass btn-sm filter-reset" (click)="resetClassFilters()"
-          [disabled]="!instructorFilter && !groupFilter">
-          <i class="bi bi-arrow-counterclockwise"></i> Clear
-        </button>
-        <span class="text-muted small ms-auto" *ngIf="sortedCurrentMonthClasses.length > 0">
-          This month: {{sortedCurrentMonthClasses.length}} class(es)
-        </span>
-      </div>
-
-      <!-- Empty state -->
-      <div *ngIf="!loading && classes.length === 0" class="text-center py-5">
-        <p>No classes assigned yet.</p>
-      </div>
-
-      <!-- Content: only if there are any classes (even if none this month, show message) -->
-      <div *ngIf="!loading && classes.length > 0">
-        <!-- If no classes this month, show a subtle message -->
-        <div *ngIf="sortedCurrentMonthClasses.length === 0" class="text-center py-4 text-muted">
-          No classes this month. Adjust filters or check back later.
-        </div>
-
-        <!-- ----- DESKTOP TABLE (hidden on mobile) ----- -->
-        <div class="table-container d-none d-md-block" *ngIf="sortedCurrentMonthClasses.length > 0">
-          <table class="sharp-table">
-            <thead>
-              <tr>
-                <th>CLASS_NAME</th>
-                <th>DATE_&_TIME</th>
-                <th>GROUP</th>
-                <th>STATUS</th>
-                <th>ACTIONS</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let classItem of paginatedClassesForDisplay">
-                <td>
-                  <div class="fw-bold">{{classItem.class_name}}</div>
-                  <div class="muted-id">ID: #{{classItem.id}}</div>
-                </td>
-                <td>
-                  <div>{{classItem.class_date | date:'dd.MM.yy'}}</div>
-                  <div class="muted-id">{{classItem.class_time}}</div>
-                </td>
-                <td><span class="badge-sharp">{{ classItem.group_name || classItem.class_name || 'NONE' }}</span></td>
-                <td>
-                  <span class="status-pill" [ngClass]="getStatusClass(classItem.class_date)">
-                    {{getStatusText(classItem.class_date)}}
-                  </span>
-                </td>
-                <td>
-                  <div class="action-stack">
-                    <button class="btn-sharp-sm" (click)="openAttendanceModal(classItem)">ATTENDANCE</button>
-                    <button class="btn-sharp-sm outline" (click)="openSongModal(classItem)">SONG</button>
-                    <div class="d-flex gap-2 mt-2">
-                      <button class="btn-sharp-sm" *ngIf="!tagStatusMap[classItem.id]?.tagged_in"
-                        (click)="tagIn(classItem.id)">TAG IN</button>
-                      <button class="btn-sharp-sm"
-                        *ngIf="tagStatusMap[classItem.id]?.tagged_in && !tagStatusMap[classItem.id]?.tagged_out"
-                        (click)="tagOut(classItem.id)">TAG OUT</button>
-                      <span *ngIf="tagStatusMap[classItem.id]?.tagged_out" class="text-success">✓ COMPLETED</span>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <!-- Desktop pagination -->
-          <div class="pagination-bar mt-3" *ngIf="totalClassPages > 1">
-            <button class="btn-glass btn-sm" (click)="prevClassPage()" [disabled]="classPage === 1">← Prev</button>
-            <span class="page-numbers">
-              <button *ngFor="let p of [].constructor(totalClassPages); let i = index" class="page-dot"
-                [class.active]="i+1 === classPage" (click)="goToClassPage(i+1)">{{i+1}}</button>
-            </span>
-            <button class="btn-glass btn-sm" (click)="nextClassPage()" [disabled]="classPage === totalClassPages">Next
-              →</button>
-          </div>
-        </div>
-
-        <!-- ----- MOBILE CARDS (hidden on desktop) ----- -->
-        <div class="d-md-none mobile-class-cards" *ngIf="sortedCurrentMonthClasses.length > 0">
-          <div *ngFor="let classItem of paginatedClassesForDisplay" class="class-mobile-card glass-card">
-            <div class="class-mobile-header">
-              <span class="status-pill" [ngClass]="getStatusClass(classItem.class_date)">
-                {{getStatusText(classItem.class_date)}}
-              </span>
-              <span class="class-date-mobile">{{classItem.class_date | date:'dd.MM.yy'}} {{classItem.class_time}}</span>
-            </div>
-            <div class="class-mobile-body">
-              <h4>{{classItem.class_name}}</h4>
-              <div class="class-meta">
-                <span><i class="bi bi-people me-1"></i> {{classItem.group_name || 'No Group'}}</span>
-                <span *ngIf="classItem.attendance_count !== undefined">
-                  <i class="bi bi-person-check me-1"></i> {{classItem.attendance_count || 0}}
-                </span>
-              </div>
-            </div>
-            <div class="class-mobile-actions">
-              <button class="btn-sharp-sm" (click)="openAttendanceModal(classItem)">ATTENDANCE</button>
-              <button class="btn-sharp-sm outline" (click)="openSongModal(classItem)">SONG</button>
-            </div>
-            <div class="tag-area mt-2" *ngIf="!tagStatusMap[classItem.id]?.tagged_out">
-              <button class="btn-sharp-sm w-100" *ngIf="!tagStatusMap[classItem.id]?.tagged_in"
-                (click)="tagIn(classItem.id)">TAG IN</button>
-              <button class="btn-sharp-sm w-100"
-                *ngIf="tagStatusMap[classItem.id]?.tagged_in && !tagStatusMap[classItem.id]?.tagged_out"
-                (click)="tagOut(classItem.id)">TAG OUT</button>
-            </div>
-            <div class="tag-complete text-success mt-2" *ngIf="tagStatusMap[classItem.id]?.tagged_out">
-              <i class="bi bi-check-circle me-1"></i> COMPLETED
-            </div>
-          </div>
-
-          <!-- Mobile pagination (horizontal compact) -->
-          <div class="pagination-bar mt-3" *ngIf="totalClassPages > 1">
-            <button class="btn-glass btn-sm" (click)="prevClassPage()" [disabled]="classPage === 1">←</button>
-            <span class="page-info">{{classPage}} / {{totalClassPages}}</span>
-            <button class="btn-glass btn-sm" (click)="nextClassPage()"
-              [disabled]="classPage === totalClassPages">→</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ALL UPCOMING ANNOUNCEMENTS (paginated) -->
-  <div class="announcements-section">
-    <div class="section-header">
-      <label class="section-label">📢 UPCOMING ANNOUNCEMENTS & EVENTS</label>
-      <span class="text-muted small">
-        Showing {{(announcementPage-1)*pageSize + 1}}–
-        {{Math.min(announcementPage*pageSize, upcomingAnnouncements.length)}} of {{upcomingAnnouncements.length}}
+  <!-- ============ ASSIGNED CLASSES ============ -->
+  <app-card class="dashboard-section">
+    <div class="panel-header">
+      <h5 class="panel-title">
+        <i class="bi bi-calendar-week me-2"></i>Assigned Classes
+      </h5>
+      <span class="muted-text small" *ngIf="sortedCurrentMonthClasses.length > 0">
+        {{ sortedCurrentMonthClasses.length }} this month
       </span>
     </div>
 
-    <div class="announcement-grid">
-      <div *ngFor="let ann of paginatedUpcomingAnnouncements" class="announcement-card">
-        <!-- Media: hidden on mobile via CSS class "d-none d-md-block" -->
-        <div class="media-preview d-none d-md-block">
-          <img *ngIf="ann.media_type === 'IMAGE'" [src]="ann.fullImageUrl" [alt]="ann.title" />
-          <iframe *ngIf="ann.media_type === 'VIDEO'" [src]="ann.safeVideoUrl" frameborder="0" allowfullscreen
-            loading="lazy"></iframe>
-        </div>
-        <div class="announcement-content">
-          <span class="category-badge">{{ann.category}}</span>
-          <h4>{{ann.title}}</h4>
-          <p>{{ann.description}}</p>
-          <!-- Event date + time (if available) -->
-          <div class="event-datetime" *ngIf="ann.event_date">
-            📅 {{ann.event_date | date:'mediumDate'}}
-            <span *ngIf="ann.event_start_time"> • {{ann.event_start_time}}</span>
-          </div>
-          <div *ngIf="ann.registration_enabled" class="register-area">
-            <button *ngIf="!ann.user_registered" class="btn-sharp-small"
-              (click)="registerForAnnouncement(ann.id)">REGISTER</button>
-            <span *ngIf="ann.user_registered" class="registered-badge">✓ REGISTERED</span>
-            <span *ngIf="ann.registration_type === 'PAID'" class="price-badge">€{{ann.price}}</span>
-          </div>
-        </div>
+    <div *ngIf="loading" class="dashboard-loading">
+      <app-spinner></app-spinner>
+      <p class="dashboard-loading__text">SYNCING_DATA...</p>
+    </div>
+
+    <!-- Filter bar -->
+    <div *ngIf="!loading" class="filter-bar">
+      <div class="filter-field">
+        <label class="filter-label" for="instr-group-filter">
+          <i class="bi bi-people me-1"></i> Group
+        </label>
+        <select id="instr-group-filter" class="sharp-input" [(ngModel)]="groupFilter" (change)="applyClassFilters()">
+          <option value="">All Groups</option>
+          <option *ngFor="let grp of uniqueGroups" [value]="grp">{{ grp }}</option>
+        </select>
       </div>
-      <div *ngIf="upcomingAnnouncements.length === 0" class="empty-state">No upcoming announcements.</div>
+      <button class="btn-ghost btn-sm filter-reset" (click)="resetClassFilters()"
+        [disabled]="!instructorFilter && !groupFilter">
+        <i class="bi bi-arrow-counterclockwise"></i> Clear
+      </button>
     </div>
 
-    <!-- Pagination controls (only if more than one page) -->
-    <div class="pagination-bar" *ngIf="totalUpcomingPages > 1">
-      <button class="btn-glass btn-sm" (click)="prevPage()" [disabled]="announcementPage === 1">← Prev</button>
-      <span class="page-numbers">
-        <button *ngFor="let p of [].constructor(totalUpcomingPages); let i = index" class="page-dot"
-          [class.active]="i+1 === announcementPage" (click)="goToPage(i+1)">{{i+1}}</button>
-      </span>
-      <button class="btn-glass btn-sm" (click)="nextPage()" [disabled]="announcementPage === totalUpcomingPages">Next
-        →</button>
-    </div>
-  </div>
+    <app-empty-state *ngIf="!loading && classes.length === 0" icon="bi-calendar-x" message="No classes assigned yet.">
+    </app-empty-state>
 
-  <!-- MY REGISTRATIONS (dynamic status) -->
-  <div class="my-registrations-section">
-    <div class="section-header">
-      <label class="section-label">📌 MY REGISTRATIONS</label>
-    </div>
-    <div class="announcement-grid" *ngIf="registeredAnnouncements.length > 0; else noRegs">
-      <div *ngFor="let reg of registeredAnnouncements" class="announcement-card">
-        <!-- Media hidden on mobile -->
-        <div class="media-preview d-none d-md-block" *ngIf="reg.media_type">
-          <img *ngIf="reg.media_type === 'IMAGE'" [src]="reg.fullImageUrl" [alt]="reg.title" />
-          <iframe *ngIf="reg.media_type === 'VIDEO'" [src]="reg.safeVideoUrl" frameborder="0" allowfullscreen
-            loading="lazy"></iframe>
-        </div>
-        <div class="announcement-content">
-          <span class="category-badge">{{reg.category}}</span>
-          <h4>{{reg.title}}</h4>
-          <p>{{reg.description}}</p>
-          <!-- Show date and status -->
-          <div class="event-datetime" *ngIf="reg.event_date">
-            📅 {{reg.event_date | date:'mediumDate'}}
-            <span *ngIf="reg.event_start_time"> • {{reg.event_start_time}}</span>
-          </div>
-          <div class="mt-2">
-            <span *ngIf="isEventPast(reg.event_date)" class="badge attended-badge">✔ ATTENDED</span>
-            <span *ngIf="!isEventPast(reg.event_date)" class="registered-badge">✓ YOU ARE REGISTERED</span>
-          </div>
-          <div *ngIf="reg.registration_type === 'PAID'" class="price-badge">€{{reg.price}} ({{reg.payment_status}})
-          </div>
-        </div>
-      </div>
-    </div>
-    <ng-template #noRegs>
-      <div class="empty-state">You haven't registered for any event or workshop yet.</div>
-    </ng-template>
-  </div>
+    <div *ngIf="!loading && classes.length > 0">
+      <p *ngIf="sortedCurrentMonthClasses.length === 0" class="text-center muted-text py-4">
+        No classes this month. Adjust filters or check back later.
+      </p>
 
-  <!-- Monthly Performance Table -->
-  <section class="mb-5">
-    <label class="section-label">MONTHLY_PERFORMANCE_METRICS</label>
-    <div class="sharp-card">
-      <!-- Loading / empty state etc. remain as before -->
-
-      <!-- ========== DESKTOP TABLE (hidden on mobile) ========== -->
-      <div class="table-container d-none d-md-block" *ngIf="monthlyPerformance.length > 0">
+      <!-- ---- DESKTOP TABLE ---- -->
+      <div class="table-wrapper d-none d-md-block" *ngIf="sortedCurrentMonthClasses.length > 0">
         <table class="sharp-table">
           <thead>
             <tr>
-              <th>MONTH</th>
-              <th class="text-center">CLASSES</th>
-              <th class="text-center">STUDENTS</th>
-              <th class="text-end">EARNINGS</th>
+              <th>Class</th>
+              <th>Date &amp; Time</th>
+              <th>Group</th>
+              <th>Status</th>
+              <th>Tagging</th>
+              <th class="text-end">Actions</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let perf of monthlyPerformance">
-              <td class="fw-bold">{{perf.month_year}}</td>
-              <td class="text-center">{{perf.total_classes}}</td>
-              <td class="text-center">{{perf.total_students}}</td>
-              <td class="text-end fw-bold text-success">€{{perf.earnings}}</td>
+            <tr *ngFor="let classItem of paginatedClassesForDisplay">
+              <td>
+                <div class="fw-medium">{{ classItem.class_name }}</div>
+                <small class="muted-text">ID #{{ classItem.id }}</small>
+              </td>
+              <td>
+                <div>{{ classItem.class_date | date:'dd MMM yy' }}</div>
+                <small class="muted-text">{{ classItem.class_time }}</small>
+              </td>
+              <td>
+                <app-badge tone="primary">
+                  {{ classItem.group_name || classItem.class_name || 'NONE' }}
+                </app-badge>
+              </td>
+              <td>
+                <app-badge [tone]="getStatusTone(classItem.class_date)">
+                  {{ getStatusText(classItem.class_date) }}
+                </app-badge>
+              </td>
+              <td>
+                <div class="tag-cell">
+                  <app-badge *ngIf="tagStatusMap[classItem.id]?.tagged_out" tone="success">
+                    <i class="bi bi-check-circle me-1"></i> Done
+                  </app-badge>
+                  <ng-container *ngIf="!tagStatusMap[classItem.id]?.tagged_out">
+                    <span *ngIf="tagStatusMap[classItem.id]?.tagged_in" class="tag-in">
+                      <i class="bi bi-clock-history"></i> Tagged In
+                    </span>
+                    <button *ngIf="!tagStatusMap[classItem.id]?.tagged_in" class="btn-ghost btn-sm"
+                      (click)="tagIn(classItem.id)">
+                      Tag In
+                    </button>
+                    <button *ngIf="tagStatusMap[classItem.id]?.tagged_in && !tagStatusMap[classItem.id]?.tagged_out"
+                      class="btn-ghost btn-sm" (click)="tagOut(classItem.id)">
+                      Tag Out
+                    </button>
+                  </ng-container>
+                </div>
+              </td>
+              <!-- Desktop Actions cell -->
+              <td class="text-end">
+                <div class="action-buttons">
+                  <button type="button" class="btn-ghost btn-sm" (click)="openAttendanceModal(classItem)"
+                    title="Mark attendance" aria-label="Mark attendance">
+                    <i class="bi bi-check2-square"></i>
+                  </button>
+                  <button type="button" class="btn-ghost btn-sm" (click)="openSongModal(classItem)" title="Update song"
+                    aria-label="Update song">
+                    <i class="bi bi-music-note-beamed"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
+
+        <div class="pagination-bar" *ngIf="totalClassPages > 1">
+          <button class="btn-ghost btn-sm" (click)="prevClassPage()" [disabled]="classPage === 1">
+            ← Prev
+          </button>
+          <span class="page-numbers">
+            <button *ngFor="let p of [].constructor(totalClassPages); let i = index" class="page-dot"
+              [class.active]="i+1 === classPage" (click)="goToClassPage(i+1)">{{ i+1 }}</button>
+          </span>
+          <button class="btn-ghost btn-sm" (click)="nextClassPage()" [disabled]="classPage === totalClassPages">
+            Next →
+          </button>
+        </div>
       </div>
 
-      <!-- ========== MOBILE CARDS (shown only on small screens) ========== -->
-      <div class="d-md-none mobile-class-cards" *ngIf="monthlyPerformance.length > 0">
-        <div *ngFor="let perf of monthlyPerformance" class="class-mobile-card performance-mobile-card">
+      <!-- ---- MOBILE CARDS ---- -->
+      <div class="d-md-none mobile-class-cards" *ngIf="sortedCurrentMonthClasses.length > 0">
+        <div *ngFor="let classItem of paginatedClassesForDisplay" class="class-mobile-card">
           <div class="class-mobile-header">
-            <strong>{{perf.month_year}}</strong>
-            <span class="fw-bold text-success">€{{perf.earnings}}</span>
+            <app-badge [tone]="getStatusTone(classItem.class_date)">
+              {{ getStatusText(classItem.class_date) }}
+            </app-badge>
+            <span class="muted-text small">
+              {{ classItem.class_date | date:'dd.MM.yy' }} · {{ classItem.class_time }}
+            </span>
           </div>
+
           <div class="class-mobile-body">
-            <div class="d-flex gap-3">
-              <div>
-                <small class="text-muted d-block">Classes</small>
-                <span class="fw-bold">{{perf.total_classes}}</span>
-              </div>
-              <div>
-                <small class="text-muted d-block">Students</small>
-                <span class="fw-bold">{{perf.total_students}}</span>
-              </div>
+            <h4 class="class-mobile-title">{{ classItem.class_name }}</h4>
+            <div class="muted-text small class-mobile-meta">
+              <span><i class="bi bi-people me-1"></i>{{ classItem.group_name || 'No Group' }}</span>
+              <span *ngIf="classItem.attendance_count !== undefined">
+                <i class="bi bi-person-check me-1"></i>{{ classItem.attendance_count || 0 }}
+              </span>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Empty state -->
-      <div *ngIf="monthlyPerformance.length === 0" class="text-center py-4">
-        <p>No performance data available.</p>
-      </div>
-    </div>
-  </section>
-  <!-- SONG LINK MODAL -->
-  <div class="modal fade" id="songModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content sharp-card p-0">
-        <div class="modal-header border-bottom-0 p-4 pb-0">
-          <h5 class="modal-title fw-bold">UPDATE_SONG_LINK</h5>
-          <button type="button" class="btn-close" aria-label="Close" (click)="closeAttendanceModal()"></button>
-        </div>
-        <div class="modal-body p-4">
-          <div class="mb-3">
-            <label class="form-label fw-bold">Class: {{selectedClass?.class_name}}</label>
-            <input type="url" class="form-control sharp-input" placeholder="https://soundcloud.com/..."
-              [(ngModel)]="songLink">
-            <small class="text-muted">Paste a link to the song (YouTube, SoundCloud, etc.)</small>
+          <div class="class-mobile-actions">
+            <button class="btn-ghost btn-sm" (click)="openAttendanceModal(classItem)">
+              <i class="bi bi-check2-square"></i> Attendance
+            </button>
+            <button class="btn-ghost btn-sm" (click)="openSongModal(classItem)">
+              <i class="bi bi-music-note-beamed"></i> Song
+            </button>
+            <ng-container *ngIf="!tagStatusMap[classItem.id]?.tagged_out">
+              <button class="btn-ghost btn-sm" *ngIf="!tagStatusMap[classItem.id]?.tagged_in"
+                (click)="tagIn(classItem.id)">
+                Tag In
+              </button>
+              <button class="btn-ghost btn-sm"
+                *ngIf="tagStatusMap[classItem.id]?.tagged_in && !tagStatusMap[classItem.id]?.tagged_out"
+                (click)="tagOut(classItem.id)">
+                Tag Out
+              </button>
+            </ng-container>
+            <app-badge *ngIf="tagStatusMap[classItem.id]?.tagged_out" tone="success">
+              <i class="bi bi-check-circle me-1"></i> Done
+            </app-badge>
           </div>
         </div>
-        <div class="modal-footer border-0 p-4 pt-0">
-          <button type="button" class="btn-close" (click)="closeSongModal()"></button>
-          <button type="button" class="btn-sharp-sm" [disabled]="loading" (click)="updateSongLink()">
-            <span *ngIf="loading">UPDATING...</span>
-            <span *ngIf="!loading">UPDATE_SONG</span>
+
+        <div class="pagination-bar" *ngIf="totalClassPages > 1">
+          <button class="btn-ghost btn-sm" (click)="prevClassPage()" [disabled]="classPage === 1">←</button>
+          <span class="page-info">{{ classPage }} / {{ totalClassPages }}</span>
+          <button class="btn-ghost btn-sm" (click)="nextClassPage()"
+            [disabled]="classPage === totalClassPages">→</button>
+        </div>
+      </div>
+    </div>
+  </app-card>
+
+  <!-- ============ UPCOMING ANNOUNCEMENTS ============ -->
+  <app-card class="dashboard-section">
+    <div class="panel-header">
+      <h5 class="panel-title">
+        <i class="bi bi-megaphone me-2"></i>Upcoming Announcements
+      </h5>
+      <span class="muted-text small" *ngIf="upcomingAnnouncements.length > 0">
+        {{ upcomingAnnouncements.length }} total
+      </span>
+    </div>
+
+    <div class="announcement-grid" *ngIf="upcomingAnnouncements.length > 0; else noUpcoming">
+      <div *ngFor="let ann of paginatedUpcomingAnnouncements" class="announcement-tile">
+        <div class="announcement-media d-none d-md-block">
+          <img *ngIf="ann.media_type === 'IMAGE'" [src]="ann.fullImageUrl" [alt]="ann.title" loading="lazy" />
+          <iframe *ngIf="ann.media_type === 'VIDEO'" [src]="ann.safeVideoUrl" frameborder="0" allowfullscreen
+            loading="lazy" title="Announcement video"></iframe>
+        </div>
+        <div class="announcement-content">
+          <app-badge tone="primary">{{ ann.category }}</app-badge>
+          <h4>{{ ann.title }}</h4>
+          <p>{{ ann.description }}</p>
+          <div class="event-datetime" *ngIf="ann.event_date">
+            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+            {{ ann.event_date | date:'mediumDate' }}
+            <span *ngIf="ann.event_start_time"> · {{ ann.event_start_time }}</span>
+          </div>
+          <div *ngIf="ann.registration_enabled" class="register-area">
+            <button *ngIf="!ann.user_registered" class="btn btn-primary btn-sm"
+              (click)="registerForAnnouncement(ann.id)">Register</button>
+            <app-badge *ngIf="ann.user_registered" tone="success">✓ Registered</app-badge>
+            <app-badge *ngIf="ann.registration_type === 'PAID'" tone="warning">€{{ ann.price }}</app-badge>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noUpcoming>
+      <app-empty-state icon="bi-megaphone" message="No upcoming announcements.">
+      </app-empty-state>
+    </ng-template>
+
+    <div class="pagination-bar" *ngIf="totalUpcomingPages > 1">
+      <button class="btn-ghost btn-sm" (click)="prevPage()" [disabled]="announcementPage === 1">
+        ← Prev
+      </button>
+      <span class="page-numbers">
+        <button *ngFor="let p of [].constructor(totalUpcomingPages); let i = index" class="page-dot"
+          [class.active]="i+1 === announcementPage" (click)="goToPage(i+1)">{{ i+1 }}</button>
+      </span>
+      <button class="btn-ghost btn-sm" (click)="nextPage()" [disabled]="announcementPage === totalUpcomingPages">
+        Next →
+      </button>
+    </div>
+  </app-card>
+
+  <!-- ============ MY REGISTRATIONS ============ -->
+  <app-card class="dashboard-section">
+    <div class="panel-header">
+      <h5 class="panel-title">
+        <i class="bi bi-pin-angle me-2"></i>My Registrations
+      </h5>
+      <span class="muted-text small" *ngIf="registeredAnnouncements.length > 0">
+        {{ registeredAnnouncements.length }} total
+      </span>
+    </div>
+
+    <div class="announcement-grid" *ngIf="registeredAnnouncements.length > 0; else noRegs">
+      <div *ngFor="let reg of registeredAnnouncements" class="announcement-tile">
+        <div class="announcement-media d-none d-md-block" *ngIf="reg.media_type">
+          <img *ngIf="reg.media_type === 'IMAGE'" [src]="reg.fullImageUrl" [alt]="reg.title" loading="lazy" />
+          <iframe *ngIf="reg.media_type === 'VIDEO'" [src]="reg.safeVideoUrl" frameborder="0" allowfullscreen
+            loading="lazy" title="Registration video"></iframe>
+        </div>
+        <div class="announcement-content">
+          <app-badge tone="primary">{{ reg.category }}</app-badge>
+          <h4>{{ reg.title }}</h4>
+          <p>{{ reg.description }}</p>
+          <div class="event-datetime" *ngIf="reg.event_date">
+            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+            {{ reg.event_date | date:'mediumDate' }}
+            <span *ngIf="reg.event_start_time"> · {{ reg.event_start_time }}</span>
+          </div>
+          <div class="d-flex gap-2 flex-wrap mt-2">
+            <app-badge *ngIf="isEventPast(reg.event_date)" tone="success">
+              <i class="bi bi-check-circle me-1"></i> Attended
+            </app-badge>
+            <app-badge *ngIf="!isEventPast(reg.event_date)" tone="success">
+              ✓ Registered
+            </app-badge>
+            <app-badge *ngIf="reg.registration_type === 'PAID'" tone="warning">
+              €{{ reg.price }} ({{ reg.payment_status }})
+            </app-badge>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noRegs>
+      <app-empty-state icon="bi-pin-angle" message="You haven't registered for any event or workshop yet.">
+      </app-empty-state>
+    </ng-template>
+  </app-card>
+
+  <!-- ============ MONTHLY PERFORMANCE ============ -->
+  <app-card class="dashboard-section">
+    <div class="panel-header">
+      <h5 class="panel-title">
+        <i class="bi bi-graph-up me-2"></i>Monthly Performance
+      </h5>
+    </div>
+
+    <div class="table-wrapper d-none d-md-block" *ngIf="monthlyPerformance.length > 0">
+      <table class="sharp-table">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="text-center">Classes</th>
+            <th class="text-center">Students</th>
+            <th class="text-end">Earnings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let perf of monthlyPerformance">
+            <td class="fw-medium">{{ perf.month_year }}</td>
+            <td class="text-center">{{ perf.total_classes }}</td>
+            <td class="text-center">{{ perf.total_students }}</td>
+            <td class="text-end fw-bold text-success">€{{ perf.earnings }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-md-none mobile-class-cards" *ngIf="monthlyPerformance.length > 0">
+      <div *ngFor="let perf of monthlyPerformance" class="class-mobile-card">
+        <div class="class-mobile-header">
+          <strong>{{ perf.month_year }}</strong>
+          <span class="fw-bold text-success">€{{ perf.earnings }}</span>
+        </div>
+        <div class="class-mobile-body">
+          <div class="muted-text small class-mobile-meta">
+            <span>{{ perf.total_classes }} classes</span>
+            <span>{{ perf.total_students }} students</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <app-empty-state *ngIf="monthlyPerformance.length === 0" icon="bi-graph-up"
+      message="No performance data available.">
+    </app-empty-state>
+  </app-card>
+
+  <!-- ============ MODALS ============ -->
+
+  <!-- Song Modal -->
+  <div class="modal fade" id="songModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content sharp-modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-music-note-beamed me-2"></i>Update Song Link
+          </h5>
+          <button type="button" class="btn-close-custom" (click)="closeSongModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <app-form-field label="Class" forId="song-class">
+            <input id="song-class" type="text" class="sharp-input" [value]="selectedClass?.class_name" disabled>
+          </app-form-field>
+          <app-form-field label="Song URL" forId="song-url">
+            <input id="song-url" type="url" class="sharp-input" placeholder="https://soundcloud.com/..."
+              [(ngModel)]="songLink">
+          </app-form-field>
+          <small class="muted-text">Paste a link to the song (YouTube, SoundCloud, etc.)</small>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" (click)="closeSongModal()">Close</button>
+          <button type="button" class="btn btn-primary" [disabled]="loading" (click)="updateSongLink()">
+            <app-spinner *ngIf="loading" size="sm"></app-spinner>
+            {{ loading ? 'Updating…' : 'Update Song' }}
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ATTENDANCE MODAL -->
+  <!-- Attendance Modal -->
   <div class="modal fade" id="attendanceModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content sharp-card p-0">
-        <div class="modal-header border-bottom-0 p-4 pb-0">
-          <h5 class="modal-title fw-bold">MARK_ATTENDANCE</h5>
-          <button type="button" class="btn-close" aria-label="Close" (click)="closeAttendanceModal()"></button>
+      <div class="modal-content sharp-modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-check2-square me-2"></i>Mark Attendance
+          </h5>
+          <button type="button" class="btn-close-custom" (click)="closeAttendanceModal()">×</button>
         </div>
-        <div class="modal-body p-4">
-          <div class="mb-3">
-            <p><strong>Class:</strong> {{selectedClass?.class_name}} ({{selectedClass?.class_date | date:'dd.MM.yy'}})
-            </p>
+        <div class="modal-body">
+          <p class="muted-text">
+            <strong>Class:</strong> {{ selectedClass?.class_name }}
+            ({{ selectedClass?.class_date | date:'dd.MM.yy' }})
+          </p>
+
+          <div *ngIf="loadingStudents" class="dashboard-loading">
+            <app-spinner></app-spinner>
+            <p class="dashboard-loading__text">LOADING_STUDENT_ROSTER...</p>
           </div>
 
-          <div *ngIf="loadingStudents" class="text-center py-4">
-            <div class="spinner-square"></div>
-            <p class="mt-3">LOADING_STUDENT_ROSTER...</p>
-          </div>
+          <app-empty-state *ngIf="!loadingStudents && classStudents.length === 0" icon="bi-person-x"
+            message="No students enrolled in this class.">
+          </app-empty-state>
 
-          <div *ngIf="!loadingStudents && classStudents.length === 0" class="text-center py-4">
-            <p>⚠️ No students enrolled in this class.</p>
-          </div>
-
-          <div *ngIf="!loadingStudents && classStudents.length > 0" class="table-container">
+          <!-- Attendance Modal roster wrapper & switch -->
+          <div *ngIf="!loadingStudents && classStudents.length > 0" class="table-wrapper roster-scroll">
             <form [formGroup]="attendanceForm">
               <table class="sharp-table">
                 <thead>
                   <tr>
-                    <th>STUDENT_NAME</th>
-                    <th>EMAIL</th>
-                    <th class="text-center">ATTENDANCE_STATUS</th>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th class="text-center">Attendance</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let student of classStudents">
                     <td>
-                      <div class="fw-bold">{{student.student_name || student.name}}</div>
-                      <div class="muted-id">ID: #{{student.student_id}}</div>
+                      <div class="fw-medium">{{ student.student_name || student.name }}</div>
+                      <small class="muted-text">ID #{{ student.student_id }}</small>
                     </td>
-                    <td>{{student.email}}</td>
+                    <td>{{ student.email }}</td>
                     <td class="text-center">
-                      <div class="form-check form-switch d-inline-block">
-                        <input class="form-check-input" type="checkbox"
-                          [formControl]="getAttendanceControl(student.student_id)" [id]="'present_'+student.student_id">
-                        <label class="form-check-label" [for]="'present_'+student.student_id">
-                          {{ getAttendanceControl(student.student_id).value ? 'PRESENT' : 'ABSENT' }}
-                        </label>
-                      </div>
+                      <label class="switch-label" [for]="'present_' + student.student_id">
+                        <input type="checkbox" class="switch-input"
+                          [formControl]="getAttendanceControl(student.student_id)"
+                          [id]="'present_' + student.student_id">
+                        <span>{{ getAttendanceControl(student.student_id).value ? 'Present' : 'Absent' }}</span>
+                      </label>
                     </td>
                   </tr>
                 </tbody>
@@ -398,17 +452,17 @@
             </form>
           </div>
         </div>
-        <div class="modal-footer border-0 p-4 pt-0">
-          <button type="button" class="btn-close" (click)="closeAttendanceModal()"></button>
-          <button type="button" class="btn-sharp-sm"
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" (click)="closeAttendanceModal()">Close</button>
+          <button type="button" class="btn btn-primary"
             [disabled]="markingAttendance || loadingStudents || classStudents.length === 0"
             (click)="submitAttendance()">
-            <span *ngIf="markingAttendance">SAVING...</span>
-            <span *ngIf="!markingAttendance">SUBMIT_ATTENDANCE</span>
+            <app-spinner *ngIf="markingAttendance" size="sm"></app-spinner>
+            {{ markingAttendance ? 'Saving…' : 'Submit Attendance' }}
           </button>
         </div>
       </div>
     </div>
   </div>
-  
+
 </div>

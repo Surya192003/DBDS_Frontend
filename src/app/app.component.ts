@@ -1,23 +1,10 @@
 import { Component, OnInit, HostListener } from '@angular/core';
 import { AuthService } from './services/auth.service';
-import { trigger, transition, style, animate, query, stagger } from '@angular/animations';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'],       // we’ll create a CSS file
-  animations: [
-    // optional: smooth open/close for mobile
-    trigger('mobileMenu', [
-      transition(':enter', [
-        style({ opacity: 0, transform: 'translateY(-10px)' }),
-        animate('0.2s ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
-      ]),
-      transition(':leave', [
-        animate('0.15s ease-in', style({ opacity: 0, transform: 'translateY(-10px)' }))
-      ])
-    ])
-  ]
+  styleUrls: ['./app.component.css']
 })
 export class AppComponent implements OnInit {
   user: any = null;

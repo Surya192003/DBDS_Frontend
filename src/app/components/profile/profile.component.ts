@@ -12,13 +12,13 @@ import { Router } from '@angular/router';
 export class ProfileComponent implements OnInit {
   user: any = null;
   profileForm: FormGroup;
-  loading: boolean = false;
-  updating: boolean = false;
-  uploading: boolean = false;
+  loading = false;
+  updating = false;
+  uploading = false;
   selectedFile: File | null = null;
   previewUrl: string | ArrayBuffer | null = null;
-  errorMessage: string = '';
-  successMessage: string = '';
+  errorMessage = '';
+  successMessage = '';
 
   constructor(
     private apiService: ApiService,

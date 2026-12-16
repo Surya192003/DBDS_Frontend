@@ -42,6 +42,16 @@ export const dashboardAnimations = [
   ])
 ];
 
+// ---- Add these constants at top of file ----
+export const CLASS_CATEGORIES = [
+  { value: 'KIDS', label: 'Kids (Ages 4–7)' },
+  { value: 'TEENS', label: 'Teens (Ages 8–12)' },
+  { value: 'ADULTS', label: 'Adults (Ages 13+)' }
+] as const;
+
+export type ClassCategory = 'KIDS' | 'TEENS' | 'ADULTS';
+export type ContentStatus = 'DRAFT' | 'PUBLISHED' | 'HIDDEN';
+
 @Component({
   selector: 'app-admin-dashboard',
   templateUrl: './admin-dashboard.component.html',
@@ -58,13 +68,13 @@ export class AdminDashboardComponent implements OnInit {
   filteredStudentStats: any[] = [];
   instructorStats: any[] = [];
   groups: any[] = [];
-  loadingGroups: boolean = false;
+  loadingGroups = false;
   currentUser: any = null;
   announcements: any[] = [];
   posts: any[] = [];
 
-  instructorFilter: string = '';
-  groupFilter: string = '';
+  instructorFilter = '';
+  groupFilter = '';
   filteredClasses: any[] = [];
 
   // Modal flags and forms
@@ -81,25 +91,25 @@ export class AdminDashboardComponent implements OnInit {
 
   selectedMonth: string = new Date().toISOString().slice(0, 7);
   selectedInstructor: any = null;
-  userSearchTerm: string = '';
-  studentSearchTerm: string = '';
+  userSearchTerm = '';
+  studentSearchTerm = '';
 
-  creatingClass: boolean = false;
-  loadingClasses: boolean = false;
-  loadingPayments: boolean = false;
-  calculatingPayments: boolean = false;
+  creatingClass = false;
+  loadingClasses = false;
+  loadingPayments = false;
+  calculatingPayments = false;
 
   selectedAnnouncement: any = null;
-registrations: any[] = [];
+  registrations: any[] = [];
 
-  errorMessage: string = '';
-  successMessage: string = '';
-  markingAttendance: boolean = false;
+  errorMessage = '';
+  successMessage = '';
+  markingAttendance = false;
   activeStudents: any[] = [];
-  assigningStudent: boolean = false;
+  assigningStudent = false;
   selectedStudent: any = null;
   selectedClass: any = null;
-  loadingStudents: boolean = false;
+  loadingStudents = false;
   pageSize = 6;
   classPage = 1;
 
@@ -109,7 +119,9 @@ registrations: any[] = [];
 
   classForm: FormGroup;
   payRateForm: FormGroup;
-loading: any;
+  loading: any;
+
+  readonly classCategories = CLASS_CATEGORIES;
 
   constructor(
     private apiService: ApiService,
@@ -123,6 +135,7 @@ loading: any;
     // Initialize forms
     this.classForm = this.fb.group({
       class_name: ['', Validators.required],
+      class_category: ['ADULTS', Validators.required],   // NEW
       class_date: ['', Validators.required],
       class_time: ['', Validators.required],
       instructor_id: [''],
@@ -141,14 +154,16 @@ loading: any;
       registration_enabled: [false],
       registration_type: ['FREE'],
       price: [0],
-      event_date: [''],          // add
-      event_start_time: ['']     // add
+      event_date: [''],
+      event_start_time: [''],
+      status: ['PUBLISHED']    // NEW: DRAFT | PUBLISHED | HIDDEN
     });
     this.postForm = this.fb.group({
       title: [''],
       description: [''],
       video_url: ['', Validators.required],
-      thumbnail_url: ['']
+      thumbnail_url: [''],
+      status: ['PUBLISHED']    // NEW: DRAFT | PUBLISHED | HIDDEN
     });
   }
 
@@ -158,7 +173,7 @@ loading: any;
     this.loadGroups(); // Add this
     this.loadAnnouncements();
     this.loadPosts();
-    
+
   }
 
   loadGroups() {
@@ -210,22 +225,38 @@ loading: any;
   }
 
   viewRegistrations(ann: any) {
-  this.selectedAnnouncement = ann;
-  this.announcementService.getRegistrations(ann.id).subscribe(regs => {
-    this.registrations = regs;
-    this.modalService.openModal('registrationsModal');
-  });
-}
+    this.selectedAnnouncement = ann;
+    this.announcementService.getRegistrations(ann.id).subscribe(regs => {
+      this.registrations = regs;
+      this.modalService.openModal('registrationsModal');
+    });
+  }
 
-closeRegistrationsModal() {
-  this.modalService.closeModal('registrationsModal');
-}
+  closeRegistrationsModal() {
+    this.modalService.closeModal('registrationsModal');
+  }
 
-markRegistrationPaid(regId: number) {
-  this.announcementService.markRegistrationPaid(regId).subscribe(() => {
-    this.viewRegistrations(this.selectedAnnouncement);   // refresh the list
-  });
-}
+  markRegistrationPaid(regId: number) {
+    this.announcementService.markRegistrationPaid(regId).subscribe(() => {
+      this.viewRegistrations(this.selectedAnnouncement);   // refresh the list
+    });
+  }
+
+  get draftAnnouncementsCount(): number {
+    return this.announcements.filter(a => a.status === 'DRAFT').length;
+  }
+
+  get hiddenAnnouncementsCount(): number {
+    return this.announcements.filter(a => a.status === 'HIDDEN').length;
+  }
+
+  get draftPostsCount(): number {
+    return this.posts.filter(p => p.status === 'DRAFT').length;
+  }
+
+  get hiddenPostsCount(): number {
+    return this.posts.filter(p => p.status === 'HIDDEN').length;
+  }
 
   loadClasses() {
     this.loadingClasses = true;
@@ -311,20 +342,20 @@ markRegistrationPaid(regId: number) {
   }
 
   loadSettings() {
-  this.apiService.getSettings().subscribe((settings: any) => {
-    this.academicYear.start = settings.academic_year_start || '';
-    this.academicYear.end = settings.academic_year_end || '';
-  });
-}
+    this.apiService.getSettings().subscribe((settings: any) => {
+      this.academicYear.start = settings.academic_year_start || '';
+      this.academicYear.end = settings.academic_year_end || '';
+    });
+  }
 
-saveAcademicYear() {
-  this.apiService.updateSettings({
-    academic_year_start: this.academicYear.start,
-    academic_year_end: this.academicYear.end
-  }).subscribe(() => {
-    alert('Academic year updated!');
-  });
-}
+  saveAcademicYear() {
+    this.apiService.updateSettings({
+      academic_year_start: this.academicYear.start,
+      academic_year_end: this.academicYear.end
+    }).subscribe(() => {
+      alert('Academic year updated!');
+    });
+  }
 
 
   loadInstructorStats() {
@@ -341,7 +372,14 @@ saveAcademicYear() {
 
   // Modal Methods
   openCreateClassModal() {
-    this.classForm.reset();
+    this.classForm.reset({
+      class_name: '',
+      class_category: 'ADULTS',
+      class_date: '',
+      class_time: '',
+      instructor_id: '',
+      group_id: ''
+    });
     this.modalService.openModal('createClassModal');
   }
 
@@ -577,16 +615,16 @@ saveAcademicYear() {
     this.announcementService.getAll().subscribe(data => this.announcements = data);
   }
   loadPosts() {
-  this.postService.getAll().subscribe(data => {
-    this.posts = data.map((post: any) => ({
-      ...post,
-      safeVideoUrl: this.sanitizeUrl(post.video_url)
-    }));
-  });
-}
-trackById(index: number, item: any): number {
-  return item.id;
-}
+    this.postService.getAll().subscribe(data => {
+      this.posts = data.map((post: any) => ({
+        ...post,
+        safeVideoUrl: this.sanitizeUrl(post.video_url)
+      }));
+    });
+  }
+  trackById(index: number, item: any): number {
+    return item.id;
+  }
   openAnnouncementModal(announcement?: any) {
     if (announcement) {
       this.editingAnnouncementId = announcement.id;
@@ -594,13 +632,17 @@ trackById(index: number, item: any): number {
     } else {
       this.editingAnnouncementId = null;
       this.announcementForm?.reset({
+        title: '',
+        description: '',
         category: 'EVENTS',
         media_type: 'IMAGE',
+        media_url: '',
         registration_enabled: false,
         registration_type: 'FREE',
         price: 0,
-        event_date: [''],
-        event_start_time: ['']
+        event_date: '',
+        event_start_time: '',
+        status: 'PUBLISHED'
       });
     }
     this.selectedFile = null;
@@ -616,7 +658,7 @@ trackById(index: number, item: any): number {
     if (!this.announcementForm || this.announcementForm.invalid) return;
     const formData = new FormData();
     Object.keys(this.announcementForm.value).forEach(key => {
-      let val = this.announcementForm?.value[key];
+      const val = this.announcementForm?.value[key];
       if (val !== undefined && val !== null) formData.append(key, val);
     });
     if (this.selectedFile) formData.append('image', this.selectedFile);
@@ -655,7 +697,13 @@ trackById(index: number, item: any): number {
       this.postForm?.patchValue(post);
     } else {
       this.editingPostId = null;
-      this.postForm?.reset();
+      this.postForm?.reset({
+        title: '',
+        description: '',
+        video_url: '',
+        thumbnail_url: '',
+        status: 'PUBLISHED'
+      });
     }
     this.modalService.openModal('postModal');
   }
@@ -724,6 +772,41 @@ trackById(index: number, item: any): number {
     this.modalService.openModal('assignStudentModal');
   }
 
+  toggleAnnouncementStatus(ann: any, newStatus: ContentStatus) {
+    const fd = new FormData();
+    fd.append('status', newStatus);
+
+    this.announcementService.update(ann.id, fd).subscribe({
+      next: () => {
+        this.loadAnnouncements();
+        this.successMessage =
+          `Announcement set to ${newStatus.toLowerCase()}`;
+        setTimeout(() => this.successMessage = '', 2500);
+      },
+      error: (error) => {
+        console.error('Error updating announcement status:', error);
+        this.errorMessage = 'Failed to update announcement status.';
+        setTimeout(() => this.errorMessage = '', 3000);
+      }
+    });
+  }
+
+  togglePostStatus(post: any, newStatus: ContentStatus) {
+    this.postService.update(post.id, { status: newStatus } as any).subscribe({
+      next: () => {
+        this.loadPosts();
+        this.successMessage =
+          `Post set to ${newStatus.toLowerCase()}`;
+        setTimeout(() => this.successMessage = '', 2500);
+      },
+      error: (error) => {
+        console.error('Error updating post status:', error);
+        this.errorMessage = 'Failed to update post status.';
+        setTimeout(() => this.errorMessage = '', 3000);
+      }
+    });
+  }
+
   assignStudentToClass() {
     if (this.selectedClass && this.selectedStudent) {
       this.assigningStudent = true;
@@ -783,86 +866,86 @@ trackById(index: number, item: any): number {
     }
   }
   get totalClassPages(): number {
-  return Math.ceil(this.filteredClasses.length / this.pageSize);
-}
-get paginatedClasses(): any[] {
-  const start = (this.classPage - 1) * this.pageSize;
-  return this.filteredClasses.slice(start, start + this.pageSize);
-}
-prevClassPage() { if (this.classPage > 1) this.classPage--; }
-nextClassPage() { if (this.classPage < this.totalClassPages) this.classPage++; }
-goToClassPage(p: number) { if (p >= 1 && p <= this.totalClassPages) this.classPage = p; }
+    return Math.ceil(this.filteredClasses.length / this.pageSize);
+  }
+  get paginatedClasses(): any[] {
+    const start = (this.classPage - 1) * this.pageSize;
+    return this.filteredClasses.slice(start, start + this.pageSize);
+  }
+  prevClassPage() { if (this.classPage > 1) this.classPage--; }
+  nextClassPage() { if (this.classPage < this.totalClassPages) this.classPage++; }
+  goToClassPage(p: number) { if (p >= 1 && p <= this.totalClassPages) this.classPage = p; }
 
-// ---- Users ----
-userPage = 1;
-get totalUserPages(): number {
-  return Math.ceil(this.filteredUsers.length / this.pageSize);
-}
-get paginatedUsers(): any[] {
-  const start = (this.userPage - 1) * this.pageSize;
-  return this.filteredUsers.slice(start, start + this.pageSize);
-}
-prevUserPage() { if (this.userPage > 1) this.userPage--; }
-nextUserPage() { if (this.userPage < this.totalUserPages) this.userPage++; }
+  // ---- Users ----
+  userPage = 1;
+  get totalUserPages(): number {
+    return Math.ceil(this.filteredUsers.length / this.pageSize);
+  }
+  get paginatedUsers(): any[] {
+    const start = (this.userPage - 1) * this.pageSize;
+    return this.filteredUsers.slice(start, start + this.pageSize);
+  }
+  prevUserPage() { if (this.userPage > 1) this.userPage--; }
+  nextUserPage() { if (this.userPage < this.totalUserPages) this.userPage++; }
 
-// ---- Student Stats ----
-studentPage = 1;
-get totalStudentPages(): number {
-  return Math.ceil(this.filteredStudentStats.length / this.pageSize);
-}
-get paginatedStudentStats(): any[] {
-  const start = (this.studentPage - 1) * this.pageSize;
-  return this.filteredStudentStats.slice(start, start + this.pageSize);
-}
-prevStudentPage() { if (this.studentPage > 1) this.studentPage--; }
-nextStudentPage() { if (this.studentPage < this.totalStudentPages) this.studentPage++; }
+  // ---- Student Stats ----
+  studentPage = 1;
+  get totalStudentPages(): number {
+    return Math.ceil(this.filteredStudentStats.length / this.pageSize);
+  }
+  get paginatedStudentStats(): any[] {
+    const start = (this.studentPage - 1) * this.pageSize;
+    return this.filteredStudentStats.slice(start, start + this.pageSize);
+  }
+  prevStudentPage() { if (this.studentPage > 1) this.studentPage--; }
+  nextStudentPage() { if (this.studentPage < this.totalStudentPages) this.studentPage++; }
 
-// ---- Instructor Stats ----
-instructorPage = 1;
-get totalInstructorPages(): number {
-  return Math.ceil(this.instructorStats.length / this.pageSize);
-}
-get paginatedInstructorStats(): any[] {
-  const start = (this.instructorPage - 1) * this.pageSize;
-  return this.instructorStats.slice(start, start + this.pageSize);
-}
-prevInstructorPage() { if (this.instructorPage > 1) this.instructorPage--; }
-nextInstructorPage() { if (this.instructorPage < this.totalInstructorPages) this.instructorPage++; }
+  // ---- Instructor Stats ----
+  instructorPage = 1;
+  get totalInstructorPages(): number {
+    return Math.ceil(this.instructorStats.length / this.pageSize);
+  }
+  get paginatedInstructorStats(): any[] {
+    const start = (this.instructorPage - 1) * this.pageSize;
+    return this.instructorStats.slice(start, start + this.pageSize);
+  }
+  prevInstructorPage() { if (this.instructorPage > 1) this.instructorPage--; }
+  nextInstructorPage() { if (this.instructorPage < this.totalInstructorPages) this.instructorPage++; }
 
-// ---- Payments ----
-paymentPage = 1;
-get totalPaymentPages(): number {
-  return Math.ceil(this.payments.length / this.pageSize);
-}
-get paginatedPayments(): any[] {
-  const start = (this.paymentPage - 1) * this.pageSize;
-  return this.payments.slice(start, start + this.pageSize);
-}
-prevPaymentPage() { if (this.paymentPage > 1) this.paymentPage--; }
-nextPaymentPage() { if (this.paymentPage < this.totalPaymentPages) this.paymentPage++; }
+  // ---- Payments ----
+  paymentPage = 1;
+  get totalPaymentPages(): number {
+    return Math.ceil(this.payments.length / this.pageSize);
+  }
+  get paginatedPayments(): any[] {
+    const start = (this.paymentPage - 1) * this.pageSize;
+    return this.payments.slice(start, start + this.pageSize);
+  }
+  prevPaymentPage() { if (this.paymentPage > 1) this.paymentPage--; }
+  nextPaymentPage() { if (this.paymentPage < this.totalPaymentPages) this.paymentPage++; }
 
-// ---- Announcements ----
-announcementPage = 1;
-get totalAnnouncementPages(): number {
-  return Math.ceil(this.announcements.length / this.pageSize);
-}
-get paginatedAnnouncements(): any[] {
-  const start = (this.announcementPage - 1) * this.pageSize;
-  return this.announcements.slice(start, start + this.pageSize);
-}
-prevAnnouncementPage() { if (this.announcementPage > 1) this.announcementPage--; }
-nextAnnouncementPage() { if (this.announcementPage < this.totalAnnouncementPages) this.announcementPage++; }
+  // ---- Announcements ----
+  announcementPage = 1;
+  get totalAnnouncementPages(): number {
+    return Math.ceil(this.announcements.length / this.pageSize);
+  }
+  get paginatedAnnouncements(): any[] {
+    const start = (this.announcementPage - 1) * this.pageSize;
+    return this.announcements.slice(start, start + this.pageSize);
+  }
+  prevAnnouncementPage() { if (this.announcementPage > 1) this.announcementPage--; }
+  nextAnnouncementPage() { if (this.announcementPage < this.totalAnnouncementPages) this.announcementPage++; }
 
-// ---- Posts ----
-postPage = 1;
-get totalPostPages(): number {
-  return Math.ceil(this.posts.length / this.pageSize);
-}
-get paginatedPosts(): any[] {
-  const start = (this.postPage - 1) * this.pageSize;
-  return this.posts.slice(start, start + this.pageSize);
-}
-prevPostPage() { if (this.postPage > 1) this.postPage--; }
-nextPostPage() { if (this.postPage < this.totalPostPages) this.postPage++; }
+  // ---- Posts ----
+  postPage = 1;
+  get totalPostPages(): number {
+    return Math.ceil(this.posts.length / this.pageSize);
+  }
+  get paginatedPosts(): any[] {
+    const start = (this.postPage - 1) * this.pageSize;
+    return this.posts.slice(start, start + this.pageSize);
+  }
+  prevPostPage() { if (this.postPage > 1) this.postPage--; }
+  nextPostPage() { if (this.postPage < this.totalPostPages) this.postPage++; }
 
 }

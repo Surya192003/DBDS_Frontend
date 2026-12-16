@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "title": "Salsa basics: your first steps",
+    "description": "A short walkthrough of the basic step.",
+    "video_url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "thumbnail_url": "__ORIGIN__/assets/images/DBDS.png",
+    "author_name": "Aoife Murphy",
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "status": "PUBLISHED"
+  },
+  {
+    "id": 2,
+    "title": "Bachata timing tips",
+    "description": null,
+    "video_url": "https://youtu.be/aqz-KE-bpKQ?t=10",
+    "thumbnail_url": null,
+    "author_name": "Liam Byrne",
+    "created_at": "2026-12-05T12:30:00.000Z",
+    "status": "DRAFT"
+  },
+  {
+    "id": 3,
+    "title": "Showcase rehearsal",
+    "description": "Behind the scenes from last week.",
+    "video_url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "thumbnail_url": "__ORIGIN__/assets/images/DBDS1.png",
+    "author_name": "Aoife Murphy",
+    "created_at": "2026-12-10T15:00:00.000Z",
+    "status": "HIDDEN"
+  }
+]
